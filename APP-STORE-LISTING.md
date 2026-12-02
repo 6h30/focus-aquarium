@@ -1,6 +1,6 @@
 # Focus aquarium: hồ sơ App Store (iOS)
 
-Bundle ID: `com.focusaquarium.app` · Phiên bản 1.0.0 · Giá: Free · Mua trong app: 4 gói kim cương (hàng tiêu hao)
+Bundle ID: `app.focusaquarium.ios` · Phiên bản 1.0.0 · Giá: Free · Mua trong app: 4 gói kim cương (hàng tiêu hao)
 Không quảng cáo trên iOS. Không tài khoản. Dữ liệu chỉ nằm trên máy.
 
 ## Trang sản phẩm (English U.S.)

@@ -14,10 +14,11 @@ Quy trình giống Little Play (`E:\Claude\be-choi\IOS-SETUP.md`). Dựng bằng
 1. **Tạo repo GitHub** `6h30/focus-aquarium` (công khai nếu muốn dùng GitHub Pages cho trang chính sách; riêng tư thì phút macOS bị tính gấp 10) rồi đẩy thư mục này lên.
 2. **Bật GitHub Pages** (Settings → Pages → nhánh `main`, thư mục gốc) để có `https://6h30.github.io/focus-aquarium/privacy.html`.
 3. **Lưu 4 secret** `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64` vào repo (cách làm giống bước 6 của `be-choi/IOS-SETUP.md`; dùng lại khóa API đã có hoặc tạo khóa mới). Secret của repo khác không đọc lại được.
-4. **Tạo App ID + bản ghi app** `com.focusaquarium.app`, SKU `focusaquarium1` trong App Store Connect.
+4. **Tạo App ID + bản ghi app** `app.focusaquarium.ios`, SKU `focusaquarium1` trong App Store Connect.
 5. Chạy workflow **iOS release** (version `1.0.0`, build `1`).
 6. Điền hồ sơ theo `APP-STORE-LISTING.md`, tạo 4 sản phẩm IAP, gắn build, bấm **Add for Review**.
 
 ## Lưu ý
+- Bundle ID iOS là `app.focusaquarium.ios` (`com.focusaquarium.app` đã có người khác đăng ký bên Apple). Android vẫn dùng `com.focusaquarium.app`.
 - Bản Android giữ nguyên (đang ở `E:\AndroidBuild\hoca-app`, có AdMob). Hai bản dùng chung `index.html` nên khi sửa app, nhớ sửa cả hai nơi.
 - iOS không tự khóa màn hình được; chế độ khóa tập trung chỉ giữ màn hình sáng và nhắc người dùng. Ghi rõ trong mô tả nếu bị hỏi.
