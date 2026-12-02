@@ -1,0 +1,15 @@
+{
+  "name": "focus-aquarium-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Focus aquarium: iOS app that wraps the web app",
+  "dependencies": {
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "@capgo/native-purchases": "8.11.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.0.0"
+  }
+}

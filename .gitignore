@@ -1,0 +1,13 @@
+node_modules/
+app/www/
+app/ios/
+*.p8
+*.jks
+*.keystore
+KEYSTORE*
+*.zip
+*.apk
+*.aab
+
+_iosserve.mjs
+store/ios/p-*/

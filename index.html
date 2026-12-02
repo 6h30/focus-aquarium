@@ -1,0 +1,2886 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#02060f">
+<meta name="color-scheme" content="dark">
+<title>Focus aquarium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#5de08a;--green-d:#27965a;
+  --gold:#ffcf4a;--gold-d:#b97d00;--red:#ff7070;--red-d:#b83a3a;--purple:#b794ff;
+  --font:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif;--font-h:"Baloo 2","Nunito","Segoe UI",system-ui,sans-serif;
+}
+
+/* Màu chủ đạo: xanh navy */
+:root{
+  --bg:#02060f;--bg2:#01040b;--glow1:#0b1b4d;--glow2:#08143c;--p-rgb:8,17,46;--d-rgb:2,5,16;--l-rgb:130,165,250;--a-rgb:83,140,245;
+  --cyan:#4f8ef0;--cyan-hi:#a3c4ff;--cyan-d:#2450aa;--on-accent:#06143a;--frame:#1f3f88;
+  --item1:#112b66;--item2:#071336;--modal1:#122d69;--qic1:#2c5abd;--qic2:#1c3d85;--qic3:#10275c;--fsbg:#081b47;
+  --scroll:#2a4377;--ph:#7388b8;--mbody:#c3d3fa;--ink:#e8f0ff;--muted:#8da3d1;--tint:#e2ecff;
+  --btn:#ff7a1a;--btn-hi:#ffb36b;--btn-d:#b04600;--on-btn:#3a1400;--btn-rgb:255,122,26;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scrollbar-color:var(--scroll) transparent}
+body{margin:0;color:var(--ink);font-family:var(--font);font-weight:600;min-height:100vh;
+  background:radial-gradient(1200px 600px at 20% -10%,var(--glow1) 0%,transparent 60%),radial-gradient(900px 500px at 100% 10%,var(--glow2) 0%,transparent 55%),var(--bg);
+  background-attachment:fixed;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
+.hidden{display:none!important}
+.app{max-width:1180px;margin:0 auto;padding:0 14px}
+
+/* ---- Thanh trên ---- */
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 2px 12px;gap:10px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--font-h);font-weight:800;font-size:22px;letter-spacing:.2px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.logo .mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,var(--cyan),var(--cyan-d));box-shadow:0 3px 0 var(--cyan-d),0 6px 14px rgba(0,0,0,.35)}
+.logo .mark svg{width:24px;height:24px;fill:#fff}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.pill{display:flex;align-items:center;gap:7px;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(var(--d-rgb),.7);border:2px solid var(--line);font-family:var(--font-h);font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+.pill .ic{width:24px;height:24px}
+.pill.coins{color:var(--gold)}
+.pill.streak{color:#ff9a3c}
+.pill.streak .ic{fill:rgba(255,154,60,.35)}
+.pill.streak.off{color:var(--muted)}
+.pill.streak.off .ic{fill:none}
+
+/* ---- Bố cục ---- */
+.layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:960px){
+  .layout{grid-template-columns:minmax(0,1.55fr) 400px;align-items:start}
+  .panel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:2px 4px 2px 2px}
+  body{padding-bottom:24px}
+}
+
+/* ---- Khung hồ ---- */
+#stage{position:relative;border-radius:22px;overflow:hidden;background:#000;aspect-ratio:4/3;user-select:none;-webkit-user-select:none;
+  border:4px solid var(--frame);box-shadow:0 0 0 3px var(--bg),0 12px 34px rgba(0,0,0,.5),0 0 40px rgba(var(--a-rgb),.18)}
+#tank{display:block;width:100%;height:100%;background:transparent}
+.ui{transition:opacity .5s ease}
+.chip,.iconbtn{position:absolute;z-index:3;background:rgba(var(--d-rgb),.8);color:#fff;border:2px solid rgba(255,255,255,.16)}
+.chip{top:12px;left:12px;display:flex;align-items:center;gap:7px;padding:5px 13px 5px 7px;border-radius:999px;font-family:var(--font-h);font-weight:800;font-size:16px;color:var(--gold)}
+.chip .ic{width:22px;height:22px}
+.iconbtn{top:12px;right:12px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .12s,background .2s}
+.iconbtn:hover{background:rgba(var(--d-rgb),.85);transform:scale(1.06)}
+.iconbtn:active{transform:scale(.94)}
+.iconbtn svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.iconbtn .i-exit{display:none}
+#stage.is-fs .iconbtn .i-enter{display:none}
+#stage.is-fs .iconbtn .i-exit{display:block}
+#toast{position:absolute;left:50%;bottom:22px;transform:translate(-50%,12px);z-index:4;max-width:88%;padding:10px 18px;border-radius:14px;background:rgba(var(--d-rgb),.92);border:2px solid var(--line);color:#fff;font-size:14px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast{bottom:72px}
+#stage.focusing #toast{bottom:84px}
+.floatfx{position:absolute;z-index:5;pointer-events:none;font-family:var(--font-h);font-weight:800;font-size:26px;color:var(--gold);text-shadow:0 2px 0 #7a4f00,0 0 14px rgba(255,207,74,.7);animation:floatUp 1.5s ease-out forwards;white-space:nowrap}
+@keyframes floatUp{0%{opacity:0;transform:translateY(8px) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-70px) scale(1)}}
+
+/* ---- HUD tập trung ---- */
+#hud{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 16px 26px;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(0,0,0,.38) 100%)}
+#stage.focusing #hud{display:flex}
+.hud-top{text-align:center;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.65);transition:opacity .6s}
+.hud-label{font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;font-weight:800}
+#hudTime{font-family:var(--font-h);font-size:clamp(44px,11vw,104px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
+.hud-bottom{display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:auto;transition:opacity .6s}
+#holdCancel{position:relative;overflow:hidden;border:2px solid rgba(255,255,255,.28);background:rgba(var(--d-rgb),.78);color:#fff;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:800;cursor:pointer;touch-action:none}
+#holdCancel .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,112,112,.55);pointer-events:none}
+#holdCancel span{position:relative}
+#hudBar{position:absolute;left:0;bottom:0;height:5px;width:0;background:linear-gradient(90deg,var(--cyan),var(--green));z-index:3;transition:width 1s linear}
+#stage:not(.focusing) #hudBar{display:none}
+#stage.focusing.idle .hud-bottom{opacity:0}
+#stage.focusing.idle .hud-top{opacity:.55}
+#stage.is-fs.idle,#stage.is-fs.idle *{cursor:none}
+#stage.is-fs.idle .ui{opacity:0}
+#stage:fullscreen,#stage.pseudo-fs{border-radius:0;border:0;aspect-ratio:auto;width:100vw;height:100vh;height:100dvh}
+#stage.pseudo-fs{position:fixed;inset:0;z-index:999}
+#stage.is-fs{background:radial-gradient(ellipse at center,var(--fsbg) 0%,var(--bg) 75%)}
+#stage.is-fs #tank{background:transparent}
+body.lock-scroll{overflow:hidden}
+
+/* ---- Chỉ số dưới hồ ---- */
+.meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.meter{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.m-top{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.m-top .ic{width:16px;height:16px}
+.m-val{font-family:var(--font-h);font-weight:800;font-size:19px;margin-top:2px;font-variant-numeric:tabular-nums}
+.m-val small{font-size:12px;color:var(--muted);font-weight:700;font-family:var(--font)}
+.bar{height:11px;border-radius:99px;background:rgba(0,0,0,.38);overflow:hidden;margin-top:6px;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+.bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .7s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,var(--cyan-hi),var(--cyan) 60%,var(--cyan-d))}
+.bar.green i{background:linear-gradient(180deg,#a8f5b9,#5de08a 60%,#2fa860)}
+.bar.gold i{background:linear-gradient(180deg,#ffe99a,#ffcf4a 60%,#d99a00)}
+.bar.low i{background:linear-gradient(180deg,#ffb0b0,#ff7070 60%,#c94444)}
+.meter.water .ic{color:#5bc8ff}.meter.water .bar i{background:linear-gradient(180deg,#9fe4ff,#3fb6f0 60%,#1f86c4)}.meter.water .bar.low i{background:linear-gradient(180deg,#ffb0b0,#ff7070 60%,#c94444)}.meter.plant .ic{color:var(--green)}.meter.fish .ic{color:var(--gold)}
+.m-warn{color:var(--red)}
+
+/* ---- Thanh chức năng ---- */
+.tabs{display:flex;gap:6px;padding:6px;background:rgba(var(--d-rgb),.9);border-radius:20px;border:2px solid var(--line);margin-bottom:14px}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px 7px;border:0;border-radius:14px;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;font-weight:800;box-shadow:none;transition:transform .12s,background .2s;min-height:0}
+.tabs button .ic{width:26px;height:26px}
+.tabs button.active{color:var(--on-btn);background:linear-gradient(180deg,var(--btn-hi),var(--btn));box-shadow:0 3px 0 var(--btn-d),0 0 18px rgba(var(--btn-rgb),.45);transform:translateY(-2px)}
+@media (max-width:959px){
+  .tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;margin:0;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+}
+
+/* ---- Nút kiểu game ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:14px;padding:11px 18px;min-height:44px;cursor:pointer;
+  font-family:var(--font-h);font-weight:800;font-size:16px;color:var(--on-btn);touch-action:manipulation;text-shadow:0 1px 0 rgba(255,255,255,.35);
+  background:linear-gradient(180deg,var(--btn-hi),var(--btn));box-shadow:0 4px 0 var(--btn-d),0 8px 16px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s,filter .2s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--btn-d),0 3px 8px rgba(0,0,0,.35)}
+.btn.green{background:linear-gradient(180deg,#b6f7c6,#5de08a);box-shadow:0 4px 0 var(--green-d),0 8px 16px rgba(0,0,0,.35)}
+.btn.green:active{box-shadow:0 1px 0 var(--green-d),0 3px 8px rgba(0,0,0,.35)}
+.btn.gold{background:linear-gradient(180deg,#fff0a8,#ffcf4a);box-shadow:0 4px 0 var(--gold-d),0 8px 16px rgba(0,0,0,.35)}
+.btn.gold:active{box-shadow:0 1px 0 var(--gold-d),0 3px 8px rgba(0,0,0,.35)}
+.btn.ghost{background:rgba(255,255,255,.07);color:var(--ink);text-shadow:none;box-shadow:inset 0 0 0 2px var(--line)}
+.btn.ghost:active{box-shadow:inset 0 0 0 2px var(--line)}
+.btn.red{background:rgba(255,112,112,.12);color:var(--red);text-shadow:none;box-shadow:inset 0 0 0 2px rgba(255,112,112,.4)}
+.btn.sm{min-height:38px;padding:7px 14px;font-size:14px}
+.btn.block{width:100%}
+.btn:disabled{cursor:not-allowed;filter:grayscale(.7) brightness(.8);opacity:.7;box-shadow:0 2px 0 rgba(0,0,0,.3);transform:none}
+.btn .ic{width:20px;height:20px}
+
+/* ---- Thẻ & tiêu đề ---- */
+.card{background:var(--panel);border-radius:18px;padding:14px;margin-bottom:12px;border:2px solid var(--line)}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 10px;font-family:var(--font-h);font-weight:800;font-size:18px}
+.sec small{font-family:var(--font);font-size:13px;color:var(--muted);font-weight:800}
+.muted{color:var(--muted);font-size:13px;line-height:1.55;font-weight:600}
+.note{margin:6px 2px 0}
+
+/* ---- Nhiệm vụ ---- */
+.dayprog{height:12px;margin:-2px 2px 12px}
+.quest{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:18px;background:var(--panel);border:2px solid var(--line);margin-bottom:10px;transition:transform .15s,border-color .2s}
+.quest:hover{transform:translateY(-1px);border-color:rgba(var(--l-rgb),.35)}
+.q-ic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,var(--qic1),var(--qic2));box-shadow:0 3px 0 var(--qic3)}
+.q-ic .ic{width:26px;height:26px;color:#fff;stroke:#fff}
+.quest .name{flex:1;line-height:1.3;font-weight:800;font-size:15px;min-width:0;overflow-wrap:anywhere}
+.reward{display:inline-flex;align-items:center;gap:4px;margin-top:3px;font-family:var(--font-h);font-weight:800;font-size:14px;color:var(--gold)}
+.reward .ic{width:17px;height:17px}
+.quest.done{border-color:rgba(93,224,138,.35)}
+.quest.done .q-ic{background:linear-gradient(145deg,#5de08a,#27965a);box-shadow:0 3px 0 #1a6b3f}
+.quest.done .name{opacity:.55;text-decoration:line-through}
+.quest.done .reward{opacity:.5}
+.del{width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;display:grid;place-items:center;padding:0;opacity:.6}
+.del:hover{opacity:1;color:var(--red)}
+.addrow{display:flex;gap:8px;margin-top:4px}
+input[type=text]{flex:1;min-width:0;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.28);font-weight:700}
+input[type=text]::placeholder{color:var(--ph)}
+
+/* ---- Cửa hàng ---- */
+.shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.item{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 10px 12px;border-radius:20px;overflow:hidden;text-align:center;
+  background:linear-gradient(180deg,var(--item1),var(--item2));border:2px solid var(--line);transition:transform .15s,box-shadow .2s}
+.item:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.4)}
+.item .art{width:100%;height:92px;display:grid;place-items:center;border-radius:14px;background:radial-gradient(ellipse at 50% 70%,rgba(var(--a-rgb),.38),transparent 72%)}
+.item .art img{max-width:90%;max-height:74px;object-fit:contain}
+.item:hover .art img{animation:bob 3.4s ease-in-out infinite}
+.item:nth-child(2n) .art img{animation-delay:-1.3s}.item:nth-child(3n) .art img{animation-delay:-2.1s}
+@keyframes bob{0%,100%{transform:translateY(-3px) rotate(-1.5deg)}50%{transform:translateY(4px) rotate(1.5deg)}}
+.item .nm{font-family:var(--font-h);font-weight:800;font-size:15px;line-height:1.15;min-height:2.3em;display:flex;align-items:center}
+.item .tag{position:absolute;top:8px;left:8px;font-size:11px;font-weight:800;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.42);color:var(--muted)}
+.item .own{position:absolute;top:8px;right:8px;font-family:var(--font-h);font-weight:800;font-size:13px;padding:1px 9px;border-radius:999px;background:rgba(93,224,138,.2);color:var(--green);border:1px solid rgba(93,224,138,.5)}
+.item.vip{border-color:var(--gold);background:linear-gradient(180deg,#5a4510,#1b2d33 75%);box-shadow:0 0 0 1px rgba(255,207,74,.35),0 0 22px rgba(255,207,74,.22)}
+.item.vip .tag{background:linear-gradient(180deg,#fff0a8,#ffcf4a);color:#5a3b00;display:flex;align-items:center;gap:3px}
+.item.vip .tag .ic{width:13px;height:13px}
+.item.vip .art{background:radial-gradient(ellipse at 50% 70%,rgba(255,207,74,.4),transparent 72%)}
+.item.vip::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);transform:translateX(-120%);animation:shine 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.item .btn{width:100%}
+.price{display:inline-flex;align-items:center;gap:5px}
+.price .ic{width:19px;height:19px}
+.pill.gems{color:#7fe4ff}
+.chips{position:absolute;top:12px;left:12px;z-index:3;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 128px)}
+.chips .chip{position:static}
+.chip.gem{color:#7fe4ff}
+.item .hb{font-size:11px;font-weight:800;color:var(--muted);margin-top:-3px}
+.item .own.cnt{background:rgba(127,228,255,.18);color:#7fe4ff;border-color:rgba(127,228,255,.5)}
+.btn.gem{background:linear-gradient(180deg,#c9f4ff,#52cdf0);box-shadow:0 4px 0 #1f86a8,0 8px 16px rgba(0,0,0,.35)}
+.btn.gem:active{box-shadow:0 1px 0 #1f86a8,0 3px 8px rgba(0,0,0,.35)}
+.gemcard .gtop{display:flex;align-items:center;justify-content:space-between;font-family:var(--font-h);font-weight:800;font-size:18px;margin-bottom:10px}
+.gemcard .bal{display:inline-flex;align-items:center;gap:6px;color:#7fe4ff}
+.gemcard .bal .ic{width:22px;height:22px}
+.gemcard .adsub{font-size:12px;font-weight:800;opacity:.85;margin-left:4px}
+.packs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.pack{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 8px;border-radius:16px;background:rgba(0,0,0,.22);border:2px solid var(--line)}
+.pack .pg{display:flex;align-items:center;gap:5px;font-family:var(--font-h);font-weight:800;font-size:18px;color:#7fe4ff}
+.pack .pg .ic{width:20px;height:20px}
+.pack .pn{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.05em}
+.pack .btn{width:100%}
+#decorBar{display:none}
+#stage.deco-sel #decorBar{display:flex}
+#stage.deco-sel .actbar:not(#decorBar){display:none}
+#decorBar .actbtn{padding:8px 13px;font-size:13px}
+#stage.deco-edit #tank{touch-action:none}
+#stage.deco-edit.deco-hover #tank{cursor:grab}
+@media (max-width:480px){.pill.gems{display:none}}
+
+/* ---- Tập trung ---- */
+.durs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.dur{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 0 7px;border-radius:16px;border:2px solid var(--line);background:rgba(0,0,0,.25);cursor:pointer;min-height:0;box-shadow:none;transition:transform .1s}
+.dur b{font-family:var(--font-h);font-weight:800;font-size:22px;line-height:1}
+.dur span{font-size:11px;color:var(--muted);font-weight:800}
+.dur:hover{border-color:rgba(var(--l-rgb),.45)}
+.dur.active{background:linear-gradient(180deg,var(--btn-hi),var(--btn));border-color:var(--btn-hi);box-shadow:0 3px 0 var(--btn-d),0 0 16px rgba(var(--btn-rgb),.4);transform:translateY(-2px)}
+.dur.active b,.dur.active span{color:var(--on-btn)}
+.rewardbox{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px;border-radius:14px;background:rgba(0,0,0,.25);margin-bottom:12px;font-family:var(--font-h);font-weight:800;font-size:16px}
+.rewardbox span{display:inline-flex;align-items:center;gap:5px}
+.rewardbox .c1{color:var(--gold)}.rewardbox .c2{color:var(--cyan)}
+.check{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14px;color:var(--muted);font-weight:700;line-height:1.4}
+.check input{width:20px;height:20px;margin-top:1px;accent-color:var(--cyan);flex:none}
+.pulse{animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 4px 0 var(--green-d),0 8px 16px rgba(0,0,0,.35),0 0 0 0 rgba(93,224,138,.5)}50%{box-shadow:0 4px 0 var(--green-d),0 8px 16px rgba(0,0,0,.35),0 0 0 10px rgba(93,224,138,0)}}
+.big{font-family:var(--font-h);font-size:60px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:2px 0 8px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ---- Hộp thoại ---- */
+#modal{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:rgba(var(--d-rgb),.78);padding:16px}
+.mbox{width:min(370px,100%);max-height:100%;overflow:auto;background:linear-gradient(180deg,var(--modal1),var(--item2));border:3px solid var(--cyan);color:var(--ink);border-radius:22px;padding:20px;box-shadow:0 14px 44px rgba(0,0,0,.6),0 0 30px rgba(var(--a-rgb),.25);text-align:center;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+#mTitle{font-family:var(--font-h);font-size:24px;font-weight:800;margin-bottom:8px;color:var(--gold);text-shadow:0 2px 0 #7a4f00}
+#mBody p{margin:6px 0;color:var(--mbody);line-height:1.5}
+.mrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:2px solid rgba(255,255,255,.08);text-align:left;font-size:14px}
+.mrow span{color:var(--muted)}
+.mrow b{text-align:right;font-family:var(--font-h);font-size:15px}
+#mOk{margin-top:16px;width:100%}
+#sndBtn{right:64px}
+.sndpill{cursor:pointer;color:var(--cyan-hi);padding:6px 10px;min-height:0}
+.sndpill .i-off{display:none;color:var(--red)}
+.sndpill.off .i-on{display:none}
+.sndpill.off .i-off{display:block}
+.sndpill:active{transform:scale(.94)}
+#sndBtn .i-off{display:none}
+#sndBtn.off .i-on{display:none}
+#sndBtn.off .i-off{display:block}
+.volrow{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.volrow .ic{width:22px;height:22px;color:var(--cyan-hi);flex:none}
+input[type=range]{flex:1;height:30px;accent-color:var(--btn);cursor:pointer}
+.bump{animation:bump .45s ease}
+@keyframes bump{40%{transform:scale(1.2)}}
+/* ---- Cho ăn / dọn hồ ---- */
+.actbar{position:absolute;left:0;right:0;bottom:12px;z-index:3;display:flex;justify-content:center;gap:10px;pointer-events:none}
+.actbtn{pointer-events:auto;display:flex;align-items:center;gap:7px;padding:9px 16px 9px 11px;border-radius:999px;cursor:pointer;font:800 14px var(--font-h);color:#fff;background:rgba(var(--d-rgb),.82);border:2px solid rgba(255,255,255,.2);transition:transform .12s,background .2s,border-color .2s}
+.actbtn:hover{transform:translateY(-2px);background:rgba(var(--d-rgb),.9)}
+.actbtn:active{transform:scale(.95)}
+.actbtn .ic{width:22px;height:22px}
+.actbtn.feed .ic{color:#ffcf4a}.actbtn.clean .ic{color:#7fe0ff}
+.actbtn.on{border-color:var(--btn,#ff7a1a);background:rgba(255,122,26,.35)}
+.actbtn[disabled]{opacity:.5;cursor:default}
+#stage.focusing .actbar{display:none}
+#stage.cleaning{cursor:crosshair}
+#stage.cleaning #tank{touch-action:none}
+.meter.food .ic{color:#ffcf4a}
+/* ---- Giao diện hồ ---- */
+.tank-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:12px}
+.tank{position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,var(--item1),var(--item2));border:2px solid var(--line);padding:10px;transition:transform .15s,box-shadow .2s}
+.tank:hover{transform:translateY(-2px)}
+.tank .thumb{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#000}
+.tank .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.tank .tag{position:absolute;top:8px;left:8px;display:flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:999px;background:linear-gradient(180deg,#fff0a8,#ffcf4a);color:#5a3b00}
+.tank .tag .ic{width:13px;height:13px}
+.tank .meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.tank .nm{font-family:var(--font-h);font-weight:800;font-size:17px;line-height:1.1}
+.tank .ds{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:2px}
+.tank .acts{display:flex;gap:8px;flex-wrap:wrap}
+.tank.vip{border-color:var(--gold);background:linear-gradient(180deg,#5a4510,#1b2d33 75%);box-shadow:0 0 0 1px rgba(255,207,74,.35),0 0 22px rgba(255,207,74,.22)}
+.tank.using{border-color:var(--green);box-shadow:0 0 0 1px rgba(93,224,138,.4),0 0 20px rgba(93,224,138,.2)}
+/* Điện thoại dọc: hồ vuông, lớn hơn; điện thoại ngang: hồ cao kín màn hình, bảng điều khiển bên phải */
+@media (max-width:959px) and (orientation:portrait){#stage:not(.is-fs){aspect-ratio:1/1}}
+@media (orientation:landscape) and (max-height:560px) and (max-width:1100px){
+  body{padding-bottom:12px}
+  header{padding:6px 2px}
+  .logo{font-size:17px}.logo .mark{width:30px;height:30px}.logo .mark svg{width:20px;height:20px}
+  .layout{grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);align-items:start;gap:12px}
+  #stage:not(.is-fs){aspect-ratio:auto;height:calc(100vh - 132px);height:calc(100dvh - 132px);min-height:180px}
+  .meters{margin-top:8px;gap:8px}.meter{padding:6px 10px}.m-val{font-size:15px;margin-top:0}.bar{height:8px;margin-top:4px}
+  .panel{position:sticky;top:6px;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow:auto}
+  .tabs{position:static;box-shadow:none;margin-bottom:8px}
+}
+/* Toàn màn hình: chừa tai thỏ / thanh điều hướng */
+#stage.is-fs #hud{padding:max(22px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#stage.is-fs .chip{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left))}
+#stage.is-fs .iconbtn{top:max(12px,env(safe-area-inset-top))}
+#stage.is-fs #fsBtn{right:max(12px,env(safe-area-inset-right))}
+#stage.is-fs #sndBtn{right:calc(max(12px,env(safe-area-inset-right)) + 52px)}
+@media (max-width:440px){.logo{font-size:18px;gap:8px;white-space:nowrap}.logo .mark{width:32px;height:32px}.logo .mark svg{width:20px;height:20px}.pill{padding:5px 10px 5px 6px;font-size:15px}.pill .ic{width:20px;height:20px}.hdr-right{gap:6px}header{gap:6px}}
+/* Chỗ đủ cho 4 ô (âm thanh, chuỗi, xu, kim cương) trên iPhone hẹp */
+@media (max-width:440px){.logo{font-size:15px;gap:6px}.logo .mark{width:28px;height:28px}.logo .mark svg{width:18px;height:18px}.pill{padding:4px 7px 4px 5px;font-size:14px}.pill .ic{width:18px;height:18px}.hdr-right{gap:4px}header{gap:4px}}
+@media (max-width:420px){.meters{gap:6px}.meter{padding:8px 9px}.m-val{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- MỘT MÀN HÌNH: trang không cuộn, hồ luôn ghim ở trên, bảng điều khiển cuộn riêng bên trong ---- */
+html,body{height:100%;overflow:hidden}
+body{padding-bottom:0;min-height:0;overscroll-behavior:none}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+header{flex:none;padding-top:8px;padding-bottom:8px}
+.layout{flex:1;min-height:0;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+.stagecol{display:flex;flex-direction:column;min-height:0;min-width:0}
+#stage:not(.is-fs){flex:1;min-height:0;aspect-ratio:auto;height:auto}
+.panel,.panel{position:static;max-height:none;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0}
+.panel>section{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 8px 2px}
+.panel>.tabs{flex:none;position:static;margin:0 0 10px;box-shadow:none;gap:3px;padding:4px}
+.tabs button{padding:6px 1px 5px;font-size:10.5px;min-width:0;gap:2px;line-height:1.1}
+.tabs button .ic{width:22px;height:22px}
+@media (min-width:960px){.layout{grid-template-columns:minmax(0,1.5fr) 420px;padding-bottom:14px}}
+@media (max-width:959px) and (orientation:portrait){
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px}
+  .stagecol{height:auto}
+  #stage:not(.is-fs){flex:none;height:min(44dvh,calc(100vw - 28px))}
+  .panel{display:flex}
+  .panel>.tabs{order:2;margin:6px 0 8px}
+  .panel>section{order:1}
+  .meters{margin-top:6px;gap:6px}.meter{padding:4px 8px;border-radius:12px}
+  .m-top{font-size:10px;gap:4px}.m-top .ic{width:13px;height:13px}.m-val{font-size:14px;margin-top:0}.m-val small{font-size:10px}
+  .bar{height:6px;margin-top:3px}
+  .shop-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .item{padding:7px 6px 8px;gap:4px;border-radius:16px}
+  .item .art{height:60px}.item .art img{max-height:52px}
+  .item .nm{font-size:12.5px;min-height:2.2em}.item .hb{font-size:10px}.item .tag{font-size:9px;padding:1px 6px;top:5px;left:5px}
+  .item .own{font-size:11px;top:5px;right:5px}
+  .item .btn.sm{min-height:34px;padding:5px 6px;font-size:13px}
+  .pill.gems{display:flex}
+}
+@media (orientation:landscape) and (max-height:560px) and (max-width:1100px){
+  .layout{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);grid-template-rows:minmax(0,1fr)}
+  header{padding:4px 2px}
+  #stage:not(.is-fs){height:auto}
+  .panel>.tabs{margin:0 0 6px}
+}
+.seg{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(var(--d-rgb),.7);border:2px solid var(--line);margin-bottom:10px;position:sticky;top:0;z-index:2}
+.seg button{flex:1;border:0;border-radius:12px;padding:8px 4px;background:transparent;color:var(--muted);font:800 14px var(--font-h);cursor:pointer;box-shadow:none}
+.seg button.active{background:linear-gradient(180deg,var(--btn-hi),var(--btn));color:var(--on-btn)}
+/* Thẻ hồ gọn: ảnh trái, chữ và nút phải */
+.tank-grid{gap:8px}
+.tank{display:flex;align-items:center;gap:10px;padding:8px}
+.tank:hover{transform:none}
+.tank .thumb{flex:0 0 38%;max-width:150px;aspect-ratio:16/10;border-radius:12px}
+.tank .meta{flex:1;min-width:0;margin-top:0;flex-direction:column;align-items:flex-start;gap:6px}
+.tank .nm{font-size:15px}
+.tank .ds{font-size:11.5px}
+.tank .tag{top:4px;left:4px;font-size:9px;padding:2px 6px}
+@media (min-width:900px) and (orientation:landscape){.tank-grid{grid-template-columns:1fr 1fr}}
+/* Kho, kim cương */
+.stash-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:var(--panel);border:2px solid var(--line);margin-bottom:8px}
+.stash-row img{width:54px;height:42px;object-fit:contain;flex:none}
+.stash-row .nm{flex:1;min-width:0;font-family:var(--font-h);font-weight:800;font-size:14px;line-height:1.15}
+.stash-row .nm small{display:block;font-family:var(--font);font-size:11px;color:var(--muted);font-weight:800}
+.stash-row .btn{flex:none}
+#decorBar{gap:6px;flex-wrap:wrap;padding:0 8px}
+#decorBar .actbtn{padding:7px 11px;font-size:12.5px}
+#decorBar .zoom{padding:7px 14px;font-size:17px;line-height:1}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#f5b301" stroke="#b87900" stroke-width="2"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#fff3b0" stroke-width="1.7"/><path d="M12 8.6v6.8" stroke="#fff3b0" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2.5 12c3-5 9.5-6.5 14-3l5-3.2v12.4l-5-3.2c-4.5 3.5-11 2-14-3z" fill="currentColor"/><circle cx="7.6" cy="11" r="1.1" fill="#04252b"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M4.5 19.5C4.5 10.5 10 4 20 4c0 10-6 15.500-15.500 15.500zM4.5 19.5L14 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6.500 6.800 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 9.800 12 3 12 3z" fill="currentColor"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.500c1 4.500 6 5.500 6 11a6 6 0 0 1-12 0c0-2.200 1.200-3.500 2.500-4.500 0 2.200 1 3.500 2.300 3.500C11.500 9 10.500 6 12 2.500z" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8l4.500 4.500L12 5l4.500 7.500L21 8l-2 11H5z" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.500" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M12 8.500V13l3 2M9.500 2.500h5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1.200 12H6.200zM8.500 8a3.500 3.500 0 0 1 7 0" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24"><rect x="5" y="3.500" width="14" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M8.500 9l2 2 3.500-4M8.500 16h7" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="M4 16.500l4.500-4.500 3.500 3.500 3-3 5 4.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.500" cy="9.500" r="1.600" fill="currentColor"/></symbol>
+    <symbol id="i-food" viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.800" fill="currentColor"/><circle cx="16" cy="11" r="2.800" fill="currentColor"/><circle cx="9" cy="16.500" r="2.800" fill="currentColor"/><circle cx="17.500" cy="18" r="1.800" fill="currentColor"/></symbol>
+    <symbol id="i-sponge" viewBox="0 0 24 24"><rect x="3.500" y="8" width="17" height="10" rx="3.500" fill="currentColor"/><circle cx="8" cy="12" r="1.200" fill="#04252b"/><circle cx="13" cy="14.500" r="1.200" fill="#04252b"/><circle cx="16.500" cy="11.500" r="1" fill="#04252b"/><path d="M8 5.500l1.500-2M12 5l.5-2.500M16 5.500l1-2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z" fill="#5fd4ff"/><path d="M2 9h20L12 21z" fill="#2aa9de"/><path d="M6 3l3 6h6l3-6z" fill="#a8ecff"/><path d="M2 9h20M9 3l-2 6 5 12 5-12-2-6" fill="none" stroke="rgba(0,50,80,.35)" stroke-width="1.100" stroke-linejoin="round"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.500 8.500L12 4l8.500 4.500v8L12 21l-8.500-4.500zM3.500 8.500L12 13l8.500-4.500M12 13v8" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+<header>
+  <div class="logo">
+    <span class="mark"><svg viewBox="0 0 24 24"><use href="#i-fish"/></svg></span>
+    <span>Focus aquarium</span>
+  </div>
+  <div class="hdr-right">
+    <button class="pill sndpill sndtoggle" id="sndHdr" aria-label="Bật hoặc tắt âm thanh" title="Bật hoặc tắt âm thanh">
+      <svg class="ic i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>
+      <svg class="ic i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></svg>
+    </button>
+    <div class="pill streak off" id="streakBox" title="Chuỗi ngày hoạt động">
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-flame"/></svg>
+      <span id="streakTxt">0</span>
+    </div>
+    <div class="pill coins" title="Xu của bạn">
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-coin"/></svg>
+      <span id="coins">0</span>
+    </div>
+    <div class="pill gems" title="Kim cương của bạn">
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-gem"/></svg>
+      <span id="gems">0</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+<div class="stagecol">
+  <div id="stage">
+    <canvas id="tank" width="800" height="600" aria-label="Hồ cá"></canvas>
+    <div class="chips ui">
+      <div class="chip"><svg class="ic" viewBox="0 0 24 24"><use href="#i-coin"/></svg><span id="coins2">0</span></div>
+      <div class="chip gem"><svg class="ic" viewBox="0 0 24 24"><use href="#i-gem"/></svg><span id="gems2">0</span></div>
+    </div>
+    <button class="iconbtn ui sndtoggle" id="sndBtn" aria-label="Bật hoặc tắt âm thanh" title="Bật hoặc tắt âm thanh">
+      <svg class="i-on" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>
+      <svg class="i-off" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></svg>
+    </button>
+    <button class="iconbtn ui" id="fsBtn" aria-label="Toàn màn hình (F)" title="Toàn màn hình (F)">
+      <svg class="i-enter" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <svg class="i-exit" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+    </button>
+    <div class="actbar ui">
+      <button class="actbtn feed" id="feedBtn" aria-label="Cho cá ăn"><svg class="ic" viewBox="0 0 24 24"><use href="#i-food"/></svg>Cho ăn</button>
+      <button class="actbtn clean" id="cleanBtn" aria-label="Dọn hồ"><svg class="ic" viewBox="0 0 24 24"><use href="#i-sponge"/></svg>Dọn hồ</button>
+    </div>
+    <div class="actbar ui" id="decorBar">
+      <button class="actbtn zoom" id="dSmall" aria-label="Thu nhỏ">−</button>
+      <button class="actbtn zoom" id="dBig" aria-label="Phóng to">+</button>
+      <button class="actbtn" id="dFlip">Lật</button>
+      <button class="actbtn" id="dLayer">Ra sau cá</button>
+      <button class="actbtn" id="dDel">Cất vào kho</button>
+      <button class="actbtn" id="dDone">Xong</button>
+    </div>
+    <div id="hud">
+      <div class="hud-top">
+        <div class="hud-label">Đang tập trung</div>
+        <div id="hudTime">00:00</div>
+      </div>
+      <div class="hud-bottom ui">
+        <button id="holdCancel" aria-label="Giữ để huỷ khoá sớm"><div class="fill"></div><span>Giữ 2 giây để huỷ sớm</span></button>
+      </div>
+    </div>
+    <div id="hudBar"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <div class="mbox">
+        <div id="mTitle"></div>
+        <div id="mBody"></div>
+        <button class="btn green" id="mOk">Tiếp tục</button>
+      </div>
+    </div>
+  </div>
+  <p id="status" class="sr-only"></p>
+
+  <div class="meters">
+    <div class="meter water" id="mWater">
+      <div class="m-top"><svg class="ic" viewBox="0 0 24 24"><use href="#i-drop"/></svg>Nước</div>
+      <div class="m-val"><span class="v">100%</span></div>
+      <div class="bar"><i></i></div>
+    </div>
+    <div class="meter plant" id="mPlant">
+      <div class="m-top"><svg class="ic" viewBox="0 0 24 24"><use href="#i-leaf"/></svg>Cây</div>
+      <div class="m-val"><span class="v">Lv 1</span></div>
+      <div class="bar green"><i></i></div>
+    </div>
+    <div class="meter food" id="mFood">
+      <div class="m-top"><svg class="ic" viewBox="0 0 24 24"><use href="#i-food"/></svg>No</div>
+      <div class="m-val"><span class="v">100%</span></div>
+      <div class="bar gold"><i></i></div>
+    </div>
+    <div class="meter fish" id="mFish">
+      <div class="m-top"><svg class="ic" viewBox="0 0 24 24"><use href="#i-fish"/></svg>Cá</div>
+      <div class="m-val"><span class="v">3/10</span></div>
+      <div class="bar gold"><i></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <nav class="tabs" aria-label="Chức năng">
+    <button data-tab="tasks" class="active"><svg class="ic" viewBox="0 0 24 24"><use href="#i-scroll"/></svg>Nhiệm vụ</button>
+    <button data-tab="focus"><svg class="ic" viewBox="0 0 24 24"><use href="#i-clock"/></svg>Tập trung</button>
+    <button data-tab="tanks"><svg class="ic" viewBox="0 0 24 24"><use href="#i-image"/></svg>Giao diện</button>
+    <button data-tab="shop"><svg class="ic" viewBox="0 0 24 24"><use href="#i-bag"/></svg>Cửa hàng</button>
+    <button data-tab="stash"><svg class="ic" viewBox="0 0 24 24"><use href="#i-box"/></svg>Kho</button>
+  </nav>
+
+  <!-- Nhiệm vụ -->
+  <section id="tab-tasks">
+    <div class="sec"><span>Nhiệm vụ hôm nay</span><small id="dayCount">0/0</small></div>
+    <div class="bar dayprog"><i id="dayBar"></i></div>
+    <div id="taskList"></div>
+    <form id="addForm" class="addrow">
+      <input type="text" id="newTask" placeholder="Thêm nhiệm vụ mới..." maxlength="60" aria-label="Tên nhiệm vụ mới">
+      <button class="btn" type="submit"><svg class="ic" viewBox="0 0 24 24"><use href="#i-plus"/></svg>Thêm</button>
+    </form>
+    <p class="muted note">Mỗi nhiệm vụ làm được 1 lần mỗi ngày. Làm xong thì hồ sạch hơn và cây lớn lên.</p>
+  </section>
+
+  <!-- Khoá tập trung -->
+  <section id="tab-focus" class="hidden">
+    <div id="focusSetup" class="card">
+      <div class="sec" style="margin-top:0"><span>Phiên tập trung</span></div>
+      <div class="durs" id="focusChips">
+        <button class="dur" data-min="15"><b>15</b><span>phút</span></button>
+        <button class="dur active" data-min="25"><b>25</b><span>phút</span></button>
+        <button class="dur" data-min="45"><b>45</b><span>phút</span></button>
+        <button class="dur" data-min="60"><b>60</b><span>phút</span></button>
+        <button class="dur" data-min="90"><b>90</b><span>phút</span></button>
+      </div>
+      <div class="rewardbox">
+        <span class="c1"><svg class="ic" viewBox="0 0 24 24"><use href="#i-coin"/></svg>+<b id="rwCoins">5</b> xu</span>
+        <span class="c2"><svg class="ic" viewBox="0 0 24 24"><use href="#i-drop"/></svg>Nước +10%</span>
+      </div>
+      <label class="check"><input type="checkbox" id="autoFs" checked><span>Tự vào toàn màn hình khi bắt đầu</span></label>
+      <label class="check"><input type="checkbox" id="strict"><span>Chế độ đặt điện thoại xuống: rời app hơn 10 giây thì một con cá bị ốm</span></label>
+      <button class="btn green block pulse" id="startFocus" style="font-size:19px;min-height:54px">Bắt đầu tập trung</button>
+      <p class="muted" style="margin:10px 0 0">Trong lúc khoá bạn không mua được cá. Hồ chỉ hiện đồng hồ lớn, đừng mở gì khác.</p>
+    </div>
+    <div id="focusRun" class="card hidden">
+      <p class="muted" style="margin-top:0;text-align:center">Hồ đang khoá. Làm việc của bạn đi, hồ sẽ đợi.</p>
+      <div class="big" id="focusTime">00:00</div>
+      <div class="row">
+        <button class="btn green" id="enterFs" style="flex:1">Vào toàn màn hình</button>
+        <button class="btn red" id="cancelFocus">Huỷ sớm (-10% nước)</button>
+      </div>
+    </div>
+    <div class="card" id="soundCard">
+      <div class="sec" style="margin-top:0"><span>Âm thanh</span><small id="volTxt">60%</small></div>
+      <div class="volrow">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>
+        <input type="range" id="vol" min="0" max="100" step="5" aria-label="Âm lượng">
+      </div>
+      <label class="check"><input type="checkbox" id="musOpt" checked><span>Nhạc êm khi tập trung</span></label>
+      <label class="check"><input type="checkbox" id="ambOpt" checked><span>Tiếng hồ cá (nước chảy, bọt khí, giọt nước)</span></label>
+      <label class="check"><input type="checkbox" id="sfxOpt" checked><span>Âm thanh nút bấm và nhận thưởng</span></label>
+      <button class="btn ghost block" id="previewBtn">Nghe thử nhạc và tiếng hồ</button>
+    <label class="check" style="margin-top:12px"><span>Language / Ngôn ngữ</span><select id="langSel" aria-label="Language" style="margin-left:auto;padding:6px 10px;border-radius:10px;background:var(--panel);color:var(--ink);border:2px solid var(--line);font:700 14px var(--font)"><option value="en">English</option><option value="vi">Tiếng Việt</option></select></label>
+    </div>
+    <p class="muted note">Đây là cam kết tự giác. Trình duyệt không chặn được ứng dụng khác.</p>
+  </section>
+
+  <!-- Giao diện hồ -->
+  <section id="tab-tanks" class="hidden">
+    <div id="tankList"></div>
+    <p class="muted note">Ba hồ đầu miễn phí, chọn thoải mái. Hồ VIP: bấm "Xem thử" để ngắm 10 giây trước khi mua.</p>
+  </section>
+
+  <!-- Cửa hàng -->
+  <section id="tab-shop" class="hidden">
+    <div class="seg" id="shopSeg" role="tablist">
+      <button class="active" data-sub="fish">Cá</button>
+      <button data-sub="decor">Trang trí</button>
+      <button data-sub="gems">Kim cương</button>
+    </div>
+    <div id="sub-fish">
+      <div id="shopList"></div>
+      <p class="muted note">Cá thường mua bằng xu kiếm từ nhiệm vụ và tập trung.
+        Cá hiếm mua bằng kim cương.
+        Cá VIP và hồ VIP mua một lần bằng tiền thật, giữ mãi, và khôi phục được khi đổi máy.</p>
+    </div>
+    <div id="sub-decor" class="hidden">
+      <div id="decorList"></div>
+      <p class="muted note">Mua một món là dùng lại được nhiều lần. Kéo món đồ trong hồ để di chuyển, chụm hai ngón (hoặc nút + và −) để đổi kích thước, chạm vào để lật hoặc cất vào kho.</p>
+    </div>
+    <div id="sub-gems" class="hidden">
+      <div id="gemList"></div>
+    </div>
+  </section>
+
+  <!-- Kho -->
+  <section id="tab-stash" class="hidden">
+    <div id="stashList"></div>
+  </section>
+</div>
+</div>
+</div>
+
+<script id="i18n">
+/* Đa ngôn ngữ: nguồn là tiếng Việt, bản tiếng Anh dịch ở lớp này (đổi ngôn ngữ = tải lại trang). */
+(function () {
+  var KEY = 'ho-ca-lang';
+  var LANG = 'en';
+  try {
+    var saved = localStorage.getItem(KEY);
+    if (saved === 'vi' || saved === 'en') LANG = saved;
+    else LANG = /^vi\b/i.test(navigator.language || '') ? 'vi' : 'en';
+  } catch (e) { /* mặc định tiếng Anh */ }
+  window.__LANG = LANG;
+  document.documentElement.lang = LANG;
+
+  function setupSelect() {
+    var sel = document.getElementById('langSel');
+    if (!sel) return;
+    sel.value = LANG;
+    sel.addEventListener('change', function () {
+      try { localStorage.setItem(KEY, sel.value); } catch (e) { /* bỏ qua */ }
+      location.reload();
+    });
+  }
+  if (LANG === 'vi') { setupSelect(); return; }
+
+  var EXACT = {
+    // ---- kim cương, hồ cát trống, trang trí, cá mới ----
+    'Trang trí': 'Decor', 'Kim cương': 'Diamonds', 'Kim cương của bạn': 'Your diamonds', 'Đồ trang trí': 'Decorations',
+    'Cá hiếm': 'Rare fish', 'Mua bằng kim cương': 'Buy with diamonds', 'Cá hiếm mua bằng kim cương.': 'Rare fish are bought with diamonds.',
+    'Xem quảng cáo nhận kim cương': 'Watch an ad for diamonds', 'Cần nhiều hơn? Mua gói kim cương.': 'Need more? Buy a diamond pack.',
+    'Kho': 'Stash', 'Cá': 'Fish', 'Cất vào kho': 'Move to stash', 'Thả vào hồ': 'Add to tank', 'Cá trong kho': 'Fish in stash',
+    'Cá đang trong hồ': 'Fish in the tank', 'Đồ trang trí đã mua': 'Owned decorations', 'Đang trong kho': 'In stash',
+    'Kho trống. Cá cất vào kho không bơi trong hồ và không cần ăn.': 'The stash is empty. Fish in the stash do not swim in the tank and need no food.',
+    'Chưa có đồ nào. Vào Cửa hàng, mục Trang trí để mua.': 'Nothing yet. Open the Shop, Decor section, to buy some.',
+    'Món trang trí mua một lần dùng lại nhiều lần. Chạm món trong hồ rồi bấm "Cất vào kho" để gỡ ra.': 'Decorations are bought once and can be reused. Tap one in the tank and press "Move to stash" to take it out.',
+    'Kim cương mua cá hiếm và đồ trang trí cao cấp. Xem quảng cáo hoặc mua gói đều được, không bắt buộc.': 'Diamonds buy rare fish and premium decorations. Watch an ad or buy a pack, both optional.',
+    'Mua một món là dùng lại được nhiều lần. Kéo món đồ trong hồ để di chuyển, chụm hai ngón (hoặc nút + và −) để đổi kích thước, chạm vào để lật hoặc cất vào kho.': 'Buy once, reuse many times. Drag an item to move it, pinch with two fingers (or use + and −) to resize it, tap it to flip or move it to the stash.',
+    'Hồ cần ít nhất 1 con cá.': 'The tank needs at least 1 fish.', 'Đang khoá, chưa đổi được.': 'Locked for now, try again after the session.',
+    'Đã cất vào kho. Mở tab Kho để đặt lại.': 'Moved to the stash. Open the Stash tab to place it again.',
+    'Hạt': 'Seed', 'Viên': 'Gem', 'Chùm': 'Cluster', 'Kho báu': 'Treasure',
+    'Chưa đủ kim cương. Nạp thêm nhé.': 'Not enough diamonds. Get more.', '3 miễn phí': '3 free', 'xu': 'coins',
+    'Kim cương mua cá hiếm và đồ trang trí cao cấp. Mua gói là tùy bạn, không bắt buộc.': 'Diamonds buy rare fish and premium decorations. Buying a pack is optional.',
+    'Đặt vào hồ': 'Place in tank', 'Lật': 'Flip', 'Ra sau cá': 'Behind the fish', 'Lên trước cá': 'In front of the fish', 'Xoá': 'Delete', 'Xong': 'Done',
+    'Hồ cát trống': 'Blank sand tank', 'Tự trang trí theo ý bạn': 'Decorate it your way',
+    '3 miễn phí · 1 VIP': '3 free · 1 VIP', 'Ba hồ đầu miễn phí, chọn thoải mái.': 'The first three tanks are free, pick any you like.',
+    'Mua một món là dùng lại được nhiều lần.': 'Buy an item once and use it as many times as you like.',
+    'Kéo món đồ trong hồ để di chuyển, chạm vào để lật hoặc xoá.': 'Drag an item in the tank to move it, tap it to flip or delete.',
+    'Đặt đồ sẽ chuyển sang Hồ cát trống.': 'Placing an item switches to the Blank sand tank.',
+    'Phổ biến': 'Common', 'Ít gặp': 'Uncommon', 'Hiếm': 'Rare', 'Sử thi': 'Epic', 'Huyền thoại': 'Legendary',
+    'Nước ngọt': 'Freshwater', 'Nước biển': 'Saltwater', 'Cả hai loại hồ': 'Fits any tank',
+    'Chưa đủ kim cương. Xem quảng cáo hoặc nạp thêm nhé.': 'Not enough diamonds. Watch an ad or get more.',
+    'Đang khoá, xong phiên rồi xem nhé.': 'Locked right now, watch after your session.', 'Đang khoá, chưa đặt được.': "Locked right now, can't place items yet.",
+    'Hôm nay hết lượt xem quảng cáo. Mai quay lại nhé.': 'No more ads to watch today. Come back tomorrow.', 'Hôm nay hết lượt xem quảng cáo.': 'No more ads to watch today.',
+    'Chưa có quảng cáo lúc này. Thử lại sau ít phút nhé.': 'No ad is available right now. Try again in a few minutes.',
+    'Gói kim cương sắp ra mắt.': 'Diamond packs are coming soon.',
+    'Thanh toán đang chờ xử lý. Kim cương sẽ vào khi hoàn tất.': 'Payment is pending. Diamonds arrive once it completes.',
+    'Quà mới: kim cương!': 'New gift: diamonds!',
+    'Vào Cửa hàng, mục Trang trí để chọn đồ. Có đồ trả bằng xu, có đồ trả bằng kim cương.': 'Open the Shop, Decor section, to pick items. Some cost coins and some cost diamonds.',
+    // cá mới
+    'Cá bảy màu đuôi quạt': 'Fancy guppy', 'Cá sọc ngựa': 'Zebra danio', 'Cá chuột panda': 'Panda cory', 'Cá kiếm đỏ': 'Red swordtail',
+    'Cá chạch kuhli': 'Kuhli loach', 'Cá hồng y pyjama': 'Pajama cardinalfish', 'Cá sặc trân châu': 'Pearl gourami',
+    'Cá cầu vồng Boesemani': 'Boesemani rainbowfish', 'Cá bống lửa': 'Fire goby', 'Cá gramma hoàng gia': 'Royal gramma',
+    'Cá hề cam trắng': 'Ocellaris clownfish', 'Cá đuôi gai vàng': 'Yellow tang', 'Cá đuôi gai xanh': 'Regal blue tang',
+    'Cá hồng y Banggai': 'Banggai cardinalfish', 'Cá bướm mõm dài': 'Longnose butterflyfish', 'Cá trạng nguyên': 'Mandarin dragonet',
+    'Cá thù lù cờ dài': 'Moorish idol', 'Cá thiên thần hoàng đế': 'Emperor angelfish',
+    // đồ trang trí
+    'Tảo cầu Marimo': 'Marimo moss ball', 'Thảm rêu Java': 'Java moss carpet', 'Rong xà lách biển': 'Sea lettuce', 'Bụi rêu Christmas': 'Christmas moss',
+    'Rong đồng tiền': 'Halimeda (money algae)', 'Vỏ ốc biển': 'Conch shell', 'Cụm sỏi suối': 'River pebbles', 'Rêu lửa': 'Flame moss',
+    'Thảm rêu Pellia': 'Pellia moss cushion', 'Đá nham thạch đen': 'Black lava stone', 'Hang chum đất nung': 'Terracotta jar cave',
+    'Vòm gốm cổ': 'Ancient clay arch', 'Rong đỏ Gracilaria': 'Red gracilaria', 'Rong nho đỏ': 'Red sea grapes', 'Rong lông chim': 'Feather caulerpa',
+    'Rễ lũa phân nhánh': 'Branching driftwood root', 'Gờ đá phiến': 'Slate shelf', 'Đá Seiryu vân trắng': 'White-vein Seiryu stone',
+    'Đá rồng nâu': 'Brown dragon stone', 'Cụm ống gốm trú ẩn': 'Terracotta hideout tubes', 'Vòm đá vôi': 'Limestone arch',
+    'Đèn gốm men ngọc': 'Celadon lantern', 'Mũ lặn đồng cổ': 'Antique diving helmet', 'Xác thuyền gỗ': 'Wooden shipwreck',
+
+    // ---- tên ----
+    'Cá neon': 'Neon tetra', 'Cá cardinal': 'Cardinal tetra', 'Cá ember cam': 'Ember tetra', 'Cá cherry barb': 'Cherry barb',
+    'Cá harlequin': 'Harlequin rasbora', 'Cá bạc hatchet': 'Silver hatchetfish', 'Cá betta xanh': 'Blue betta',
+    'Cá thiên thần': 'Angelfish', 'Cá đĩa': 'Discus', 'Cá koi Kohaku': 'Kohaku koi', 'Cá sư tử': 'Lionfish', 'Cá rồng vàng': 'Golden arowana',
+    'Rừng Amazon': 'Amazon Jungle', 'Vườn sắc màu': 'Color Garden', 'Núi đá hoàng hôn': 'Sunset Stone Mountain',
+    'Rêu, dương xỉ và lũa cổ': 'Moss, ferns and old driftwood', 'Thảm cây đỏ hồng rực rỡ': 'A vivid carpet of red and pink plants',
+    'Đá Iwagumi dưới nắng vàng': 'Iwagumi stones in golden light',
+    'Uống 1 ly nước': 'Drink a glass of water', 'Đi bộ 10 phút': 'Walk for 10 minutes', 'Học 25 phút': 'Study for 25 minutes', 'Dọn bàn làm việc': 'Tidy your desk',
+    '29.000đ': '$1.99', '49.000đ': '$2.99', '59.000đ': '$3.49', '79.000đ': '$4.99', '89.000đ': '$5.49', '99.000đ': '$5.99', '69.000đ': '$3.99',
+    // ---- thanh trên, nút ----
+    'Bật hoặc tắt âm thanh': 'Turn sound on or off', 'Chuỗi ngày hoạt động': 'Daily streak', 'Xu của bạn': 'Your coins', 'Hồ cá': 'Fish tank',
+    'Toàn màn hình (F)': 'Fullscreen (F)', 'Thoát toàn màn hình (F)': 'Exit fullscreen (F)',
+    'Cho ăn': 'Feed', 'Cho cá ăn': 'Feed the fish', 'Dọn hồ': 'Clean tank',
+    'Đang tập trung': 'Focusing', 'Giữ để huỷ khoá sớm': 'Hold to cancel early', 'Giữ 2 giây để huỷ sớm': 'Hold 2 seconds to cancel', 'Tiếp tục': 'Continue',
+    'Nước': 'Water', 'Cây': 'Plant', 'Cá': 'Fish', 'No': 'Fed',
+    'Chức năng': 'Menu', 'Nhiệm vụ': 'Tasks', 'Tập trung': 'Focus', 'Giao diện': 'Tanks', 'Cửa hàng': 'Shop',
+    'Nhiệm vụ hôm nay': "Today's tasks", 'Thêm nhiệm vụ mới...': 'Add a new task...', 'Tên nhiệm vụ mới': 'New task name', 'Thêm': 'Add',
+    'Mỗi nhiệm vụ làm được 1 lần mỗi ngày.': 'Each task can be done once a day.',
+    'Làm xong thì hồ sạch hơn và cây lớn lên.': 'Finish it and your tank gets cleaner and the plants grow.',
+    'Phiên tập trung': 'Focus session', 'phút': 'min', 'Nước +10%': 'Water +10%',
+    'Tự vào toàn màn hình khi bắt đầu': 'Go fullscreen automatically on start',
+    'Chế độ đặt điện thoại xuống: rời app hơn 10 giây thì một con cá bị ốm': 'Phone-down mode: leave the app for over 10 seconds and one fish gets sick',
+    'Bắt đầu tập trung': 'Start focusing',
+    'Trong lúc khoá bạn không mua được cá.': "You can't buy fish while locked.",
+    'Hồ chỉ hiện đồng hồ lớn, đừng mở gì khác.': "The tank shows only a big clock, so don't open anything else.",
+    'Hồ đang khoá.': 'The tank is locked.', 'Làm việc của bạn đi, hồ sẽ đợi.': 'Get on with your work, the tank will wait.',
+    'Vào toàn màn hình': 'Enter fullscreen', 'Huỷ sớm (-10% nước)': 'Cancel early (-10% water)',
+    'Âm thanh': 'Sound', 'Âm lượng': 'Volume', 'Đang tắt tiếng': 'Muted',
+    'Nhạc êm khi tập trung': 'Calm music while focusing', 'Tiếng hồ cá (nước chảy, bọt khí, giọt nước)': 'Aquarium sounds (flowing water, bubbles, drips)',
+    'Âm thanh nút bấm và nhận thưởng': 'Button and reward sounds',
+    'Nghe thử nhạc và tiếng hồ': 'Preview music and tank sounds', 'Dừng nghe thử': 'Stop preview',
+    'Đây là cam kết tự giác.': 'This is a self-discipline pact.', 'Trình duyệt không chặn được ứng dụng khác.': "The app can't block other apps.",
+    'Hai hồ đầu miễn phí, chọn thoải mái.': 'The first two tanks are free, pick any you like.',
+    'Hồ VIP: bấm "Xem thử" để ngắm 10 giây trước khi mua.': 'VIP tank: tap "Preview" to look at it for 10 seconds before you buy.',
+    'Cá thường mua bằng xu kiếm từ nhiệm vụ và tập trung.': 'Regular fish are bought with coins earned from tasks and focus.',
+    'Cá VIP và hồ VIP mua một lần bằng tiền thật, giữ mãi, và khôi phục được khi đổi máy.': 'VIP fish and tanks are a one-time purchase, yours for good, and restored when you change phones.',
+    'Cửa hàng chưa sẵn sàng.': 'The store is not ready yet.', 'Đang mở cửa hàng...': 'Opening the store...',
+    'Thanh toán đang chờ xử lý.': 'Payment is pending.', 'Món đồ sẽ mở khi hoàn tất.': 'The item will unlock once it completes.',
+    'Đã huỷ thanh toán.': 'Purchase cancelled.', 'Không thanh toán được.': "The payment didn't go through.", 'Thử lại sau nhé.': 'Please try again later.',
+    'Đã khôi phục đồ đã mua!': 'Purchases restored!', 'Mua một lần': 'One-time purchase',
+    // ---- quà, hộp thoại ----
+    'Quà ngày 1': 'Day 1 gift', 'Quà ngày 2': 'Day 2 gift', 'Quà ngày 3': 'Day 3 gift',
+    'Chào mừng bạn! Hồ có thêm một chú cá cardinal.': 'Welcome! Your tank gets a cardinal tetra.',
+    'Hồ nhận thêm một cụm cây thuỷ sinh (cây lên 1 cấp).': 'Your tank gets a cluster of aquatic plants (plants level up by 1).',
+    'Tặng bạn 30 xu để chọn con cá mình thích trong cửa hàng.': 'Here are 30 coins to pick a fish you like in the shop.',
+    'Mỗi ngày mở hồ đều có quà trong 3 ngày đầu.': 'Open your tank every day for a gift during the first 3 days.',
+    'Nhận quà': 'Claim gift', 'Đã nhận quà.': 'Gift claimed.', 'Xem hồ của bạn nhé!': 'Go take a look at your tank!',
+    'Hoàn thành phiên tập trung': 'Focus session complete', 'Tuyệt!': 'Awesome!',
+    'Thời gian tập trung': 'Focus time', 'Xu nhận được': 'Coins earned', 'Nước hồ': 'Tank water', 'Cây thuỷ sinh': 'Aquatic plants',
+    'Chuỗi ngày': 'Streak', 'Cá khoẻ lại': 'Fish recovered', 'Lv 5 (tối đa)': 'Lv 5 (max)',
+    'Chuỗi cũ đã đứt, bắt đầu lại từ 1.': 'Your old streak broke, starting again from 1.',
+    // ---- thông báo ----
+    'Đã tắt tiếng.': 'Sound off.', 'Đã bật tiếng.': 'Sound on.',
+    'Xoá nhiệm vụ này?': 'Delete this task?', 'Xoá nhiệm vụ': 'Delete task', 'Đã xong': 'Done', 'Xong!': 'Done!',
+    'Đã huỷ khoá sớm.': 'Cancelled early.', 'Nước hơi đục hơn.': 'The water is a bit cloudier.',
+    'Giữ chuột hoặc ngón tay 2 giây để huỷ.': 'Hold the mouse or your finger for 2 seconds to cancel.',
+    'Huỷ sớm sẽ không nhận thưởng và nước bị đục thêm.': 'Cancelling early gives no reward and makes the water cloudier.', 'Huỷ thật không?': 'Cancel for real?',
+    'Đang khoá, chưa mở được.': "Locked right now, can't unlock yet.", 'Đang khoá, chưa mua được.': "Locked right now, can't buy yet.",
+    'Hồ VIP sắp ra mắt.': 'The VIP tank is coming soon.', 'Cá VIP sắp ra mắt.': 'VIP fish are coming soon.',
+    'Hồ VIP mới!': 'New VIP tank!', 'Cá VIP mới!': 'New VIP fish!', 'Cá mới!': 'New fish!',
+    'Hết thời gian xem thử.': 'Preview time is over.',
+    'Giao diện hồ': 'Tank themes', '2 miễn phí · 1 VIP': '2 free · 1 VIP',
+    'Đang dùng': 'In use', 'Chọn hồ này': 'Use this tank', 'Đang xem thử': 'Previewing', 'Xem thử': 'Preview', 'Sắp ra mắt': 'Coming soon', 'Đã mở': 'Unlocked',
+    'Hồ đã đầy (tối đa 10 con).': 'The tank is full (10 fish max).', 'Chưa đủ xu.': 'Not enough coins.',
+    'Cá thường': 'Regular fish', 'Cá VIP': 'VIP fish', 'Mua bằng xu': 'Buy with coins', 'Thường': 'Regular',
+    'Chưa có cá nào để cho ăn.': 'There are no fish to feed yet.',
+    'Cá đang no rồi, cho ăn nhiều sẽ làm bẩn nước.': 'The fish are full, and overfeeding makes the water dirty.',
+    'Đã rắc thức ăn.': 'Food sprinkled.', 'Chờ cá bơi lại ăn nhé.': 'Wait for the fish to swim over and eat.',
+    'Hồ đang sạch bóng, chưa cần dọn.': "The tank is spotless, nothing to clean yet.",
+    'Kéo ngón tay qua các vết bẩn dưới đáy hồ để dọn.': 'Drag your finger over the dirt at the bottom of the tank to clean it.',
+    'Hồ sạch bóng!': 'Sparkling clean!',
+    'Chạm vào màn hình để bật nhạc và tiếng hồ cá.': 'Tap the screen to turn on the music and tank sounds.',
+    'Làm việc của bạn đi!': 'Get on with your work!',
+    'Nước sạch hơn một chút.': 'The water is a little cleaner.',
+    'Xong một phiên tập trung là khỏi.': 'Finish a focus session and it will recover.',
+    'Quà': 'Gift'
+  };
+  var NAME = {}; // tên cá không kèm VIP
+  ['Cá neon', 'Cá cardinal', 'Cá ember cam', 'Cá cherry barb', 'Cá harlequin', 'Cá bạc hatchet', 'Cá betta xanh', 'Cá thiên thần', 'Cá đĩa', 'Cá koi Kohaku', 'Cá sư tử', 'Cá rồng vàng',
+    'Rừng Amazon', 'Vườn sắc màu', 'Núi đá hoàng hôn'].concat(["Cá neon", "Cá cardinal", "Cá ember cam", "Cá cherry barb", "Cá harlequin", "Cá bạc hatchet", "Cá bảy màu đuôi quạt", "Cá sọc ngựa", "Cá chuột panda", "Cá kiếm đỏ", "Cá chạch kuhli", "Cá hồng y pyjama", "Cá sặc trân châu", "Cá cầu vồng Boesemani", "Cá bống lửa", "Cá gramma hoàng gia", "Cá hề cam trắng", "Cá đuôi gai vàng", "Cá đuôi gai xanh", "Cá hồng y Banggai", "Cá bướm mõm dài", "Cá trạng nguyên", "Cá thù lù cờ dài", "Cá thiên thần hoàng đế", "Hồ cát trống", "Tảo cầu Marimo", "Thảm rêu Java", "Rong xà lách biển", "Bụi rêu Christmas", "Rong đồng tiền", "Vỏ ốc biển", "Cụm sỏi suối", "Rêu lửa", "Thảm rêu Pellia", "Đá nham thạch đen", "Hang chum đất nung", "Vòm gốm cổ", "Rong đỏ Gracilaria", "Rong nho đỏ", "Rong lông chim", "Rễ lũa phân nhánh", "Gờ đá phiến", "Đá Seiryu vân trắng", "Đá rồng nâu", "Cụm ống gốm trú ẩn", "Vòm đá vôi", "Đèn gốm men ngọc", "Mũ lặn đồng cổ", "Xác thuyền gỗ"]).forEach(function (k) { NAME[k] = EXACT[k]; });
+  function nm(s) {
+    var vip = / VIP$/.test(s);
+    var base = vip ? s.replace(/ VIP$/, '') : s;
+    return (NAME[base] || base) + (vip ? ' VIP' : '');
+  }
+  function pl(n, one, many) { return n + ' ' + (Number(n) === 1 ? one : many); }
+  var PATS = [
+    [/^(\d+)\/(\d+) trong hồ$/, function (m) { return m[1] + '/' + m[2] + ' in the tank'; }],
+    [/^(\d+) trong hồ$/, function (m) { return m[1] + ' in the tank'; }],
+    [/^Hồ đã đầy \((?:tối đa )(\d+) con\)\.$/, function (m) { return 'The tank is full (' + m[1] + ' fish max).'; }],
+    [/^Hồ đã đủ (\d+) món trang trí\.$/, function (m) { return 'The tank already has ' + m[1] + ' decorations.'; }],
+    [/^Chờ (\d+) giây nữa(?: nhé)?\.$/, function (m) { return 'Wait ' + pl(m[1], 'more second', 'more seconds') + '.'; }],
+    [/^Còn (\d+) lượt hôm nay\.$/, function (m) { return m[1] + ' left today.'; }],
+    [/^\+(\d+) kim cương\. Hôm nay còn (\d+) lượt\.$/, function (m) { return '+' + m[1] + ' diamonds. ' + m[2] + ' left today.'; }],
+    [/^\+(\d+) kim cương$/, function (m) { return '+' + m[1] + ' diamonds'; }],
+    [/^Đã nhận (\d+) kim cương\. Cảm ơn bạn!$/, function (m) { return 'Received ' + m[1] + ' diamonds. Thank you!'; }],
+    [/^Đã mua (.+)\. Kéo để đặt vào chỗ bạn thích\.$/, function (m) { return 'Bought ' + nm(m[1]) + '. Drag it where you like.'; }],
+    [/^Đã đặt (.+)\. Kéo để di chuyển\.$/, function (m) { return 'Placed ' + nm(m[1]) + '. Drag to move it.'; }],
+    [/^Tặng bạn (\d+) kim cương và Hồ cát trống miễn phí để tự trang trí\.$/, function (m) { return 'Here are ' + m[1] + ' diamonds and the Blank sand tank for free, to decorate your own way.'; }],
+
+    [/^Đã dùng (\d+) lượt đóng băng để giữ chuỗi\.$/, function (m) { return 'Used ' + pl(m[1], 'streak freeze', 'streak freezes') + ' to keep your streak.'; }],
+    [/^Bạn rời app (\d+) giây nên (.+) bị ốm\.$/, function (m) { return 'You left the app for ' + m[1] + ' seconds, so your ' + nm(m[2]) + ' got sick.'; }],
+    [/^Bất ngờ!$/, function () { return 'Surprise!'; }],
+    [/^\+(\d+) xu và thêm (\d+) xu thưởng\.$/, function (m) { return '+' + m[1] + ' coins and ' + m[2] + ' bonus coins.'; }],
+    [/^\+(\d+) xu\.$/, function (m) { return '+' + m[1] + ' coins.'; }],
+    [/^\+(\d+) xu$/, function (m) { return '+' + m[1] + ' coins'; }],
+    [/^Hồ đã khoá (\d+) phút\.$/, function (m) { return 'Tank locked for ' + m[1] + ' minutes.'; }],
+    [/^Đã đổi sang hồ (.+)\.$/, function (m) { return 'Switched to the ' + nm(m[1]) + ' tank.'; }],
+    [/^Đang xem thử hồ (.+) trong 10 giây\.$/, function (m) { return 'Previewing the ' + nm(m[1]) + ' tank for 10 seconds.'; }],
+    [/^Đã thêm (.+) vào hồ\.$/, function (m) { return 'Added ' + nm(m[1]) + ' to your tank.'; }],
+    [/^Chuỗi ngày hoạt động\. Còn (\d+) lượt đóng băng tuần này\.$/, function (m) { return 'Daily streak. ' + pl(m[1], 'freeze', 'freezes') + ' left this week.'; }],
+    [/^(Đang khoá · )?Nước (\d+)% trong · No (\d+)% · Cây Lv (\d+) · Cá (\d+) con(?: · (\d+) cá đang ốm)?$/, function (m) {
+      return (m[1] ? 'Locked · ' : '') + 'Water ' + m[2] + '% clean · Fed ' + m[3] + '% · Plants Lv ' + m[4] + ' · ' + pl(m[5], 'fish', 'fish') + (m[6] ? ' · ' + m[6] + ' sick' : '');
+    }],
+    [/^(\d+) ốm$/, function (m) { return m[1] + ' sick'; }],
+    [/^(\d+) phút$/, function (m) { return m[1] + ' min'; }],
+    [/^(\d+) ngày$/, function (m) { return pl(m[1], 'day', 'days'); }],
+    [/^(\d+) con$/, function (m) { return pl(m[1], 'fish', 'fish'); }],
+    [/^\+10% sạch \(đang (\d+)%\)$/, function (m) { return '+10% clean (now ' + m[1] + '%)'; }],
+    [/^Lên Lv (\d+)!$/, function (m) { return 'Level up to Lv ' + m[1] + '!'; }],
+    [/^Lv (\d+), còn (\d+) việc nữa lên cấp$/, function (m) { return 'Lv ' + m[1] + ', ' + m[2] + ' more to level up'; }],
+    [/^Quà ngày (\d+)$/, function (m) { return 'Day ' + m[1] + ' gift'; }]
+  ];
+
+  function trSentence(s) {
+    if (Object.prototype.hasOwnProperty.call(EXACT, s)) return EXACT[s];
+    var vipName = s.replace(/ VIP$/, '');
+    if (vipName !== s && NAME[vipName]) return NAME[vipName] + ' VIP';
+    for (var i = 0; i < PATS.length; i++) { var m = PATS[i][0].exec(s); if (m) return PATS[i][1](m); }
+    return null;
+  }
+  function tr(str) {
+    var lead = str.match(/^\s*/)[0], trail = str.match(/\s*$/)[0];
+    var core = str.slice(lead.length, str.length - trail.length).replace(/\s+/g, ' ');
+    if (!core) return str;
+    var whole = trSentence(core);
+    if (whole !== null) return lead + whole + trail;
+    var parts = core.split(/(?<=[.!?])\s+/);
+    if (parts.length > 1) {
+      var out = parts.map(function (p) { var r = trSentence(p); return r === null ? p : r; });
+      return lead + out.join(' ') + trail;
+    }
+    return str;
+  }
+  window.__tr = tr;
+
+  var ATTRS = ['aria-label', 'title', 'placeholder', 'alt'];
+  function fixAttrs(el) {
+    for (var i = 0; i < ATTRS.length; i++) {
+      var v = el.getAttribute && el.getAttribute(ATTRS[i]);
+      if (v) { var t = tr(v); if (t !== v) el.setAttribute(ATTRS[i], t); }
+    }
+  }
+  function fixText(n) { if (n.parentNode && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)) return; var v = n.nodeValue; if (v && v.trim()) { var t = tr(v); if (t !== v) n.nodeValue = t; } }
+  function walk(root) {
+    if (root.nodeType === 3) return fixText(root);
+    if (root.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(root.tagName)) return;
+    fixAttrs(root);
+    for (var c = root.firstChild; c; c = c.nextSibling) walk(c);
+  }
+  walk(document.body);
+  document.title = tr(document.title);
+  new MutationObserver(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      if (m.type === 'childList') for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+      else if (m.type === 'characterData') fixText(m.target);
+      else if (m.type === 'attributes') fixAttrs(m.target);
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  var nativeConfirm = window.confirm.bind(window);
+  window.confirm = function (msg) { return nativeConfirm(tr(String(msg))); };
+  setupSelect();
+})();
+</script>
+<script>
+(() => {
+  const BASE_TITLE = document.title;
+  const KEY = 'ho-ca-tap-trung-v1';
+  const W = 800, H = 600, MAX_FISH = 12;
+
+  // w = chiều rộng vẽ trên canvas (px), ảnh nằm trong assets/ca/ (đã cắt sát cá).
+  // cur: 'coin' = mua bằng xu · 'gem' = mua bằng kim cương · 'iap' = mua bằng tiền thật qua Google Play
+  const FISH_TYPES = {
+    'neon':                 { name: 'Cá neon',                 cur: 'coin', price: 10, vip: false, img: 'neon_tetra', w: 68, rar: 'Phổ biến', hab: 'Nước ngọt' },
+    'cardinal':             { name: 'Cá cardinal',             cur: 'coin', price: 20, vip: false, img: 'cardinal_tetra', w: 68, rar: 'Ít gặp', hab: 'Nước ngọt' },
+    'ember':                { name: 'Cá ember cam',            cur: 'coin', price: 30, vip: false, img: 'ember_tetra', w: 60, rar: 'Phổ biến', hab: 'Nước ngọt' },
+    'cherry':               { name: 'Cá cherry barb',          cur: 'coin', price: 40, vip: false, img: 'cherry_barb', w: 75, rar: 'Phổ biến', hab: 'Nước ngọt' },
+    'harlequin':            { name: 'Cá harlequin',            cur: 'coin', price: 50, vip: false, img: 'harlequin_rasbora', w: 72, rar: 'Phổ biến', hab: 'Nước ngọt' },
+    'hatchet':              { name: 'Cá bạc hatchet',          cur: 'coin', price: 60, vip: false, img: 'silver_hatchet', w: 78, rar: 'Ít gặp', hab: 'Nước ngọt' },
+    'fancy_guppy':          { name: 'Cá bảy màu đuôi quạt',    cur: 'coin', price: 15, vip: false, img: 'fancy_guppy', w: 81, rar: 'Phổ biến', hab: 'Nước ngọt' },
+    'zebra_danio':          { name: 'Cá sọc ngựa',             cur: 'coin', price: 15, vip: false, img: 'zebra_danio', w: 75, rar: 'Phổ biến', hab: 'Nước ngọt' },
+    'panda_cory':           { name: 'Cá chuột panda',          cur: 'coin', price: 70, vip: false, img: 'panda_cory', w: 80, rar: 'Ít gặp', hab: 'Nước ngọt' },
+    'red_swordtail':        { name: 'Cá kiếm đỏ',              cur: 'coin', price: 70, vip: false, img: 'red_swordtail', w: 110, rar: 'Ít gặp', hab: 'Nước ngọt' },
+    'kuhli_loach':          { name: 'Cá chạch kuhli',          cur: 'coin', price: 75, vip: false, img: 'kuhli_loach', w: 122, rar: 'Ít gặp', hab: 'Nước ngọt' },
+    'pajama_cardinalfish':  { name: 'Cá hồng y pyjama',        cur: 'coin', price: 80, vip: false, img: 'pajama_cardinalfish', w: 98, rar: 'Ít gặp', hab: 'Nước biển' },
+    'pearl_gourami':        { name: 'Cá sặc trân châu',        cur: 'gem', price: 40, vip: false, img: 'pearl_gourami', w: 106, rar: 'Hiếm', hab: 'Nước ngọt' },
+    'boesemani_rainbowfish':{ name: 'Cá cầu vồng Boesemani',   cur: 'gem', price: 45, vip: false, img: 'boesemani_rainbowfish', w: 102, rar: 'Hiếm', hab: 'Nước ngọt' },
+    'fire_goby':            { name: 'Cá bống lửa',             cur: 'gem', price: 40, vip: false, img: 'fire_goby', w: 95, rar: 'Hiếm', hab: 'Nước biển' },
+    'royal_gramma':         { name: 'Cá gramma hoàng gia',     cur: 'gem', price: 45, vip: false, img: 'royal_gramma', w: 95, rar: 'Hiếm', hab: 'Nước biển' },
+    'ocellaris_clownfish':  { name: 'Cá hề cam trắng',         cur: 'gem', price: 50, vip: false, img: 'ocellaris_clownfish', w: 106, rar: 'Hiếm', hab: 'Nước biển' },
+    'yellow_tang':          { name: 'Cá đuôi gai vàng',        cur: 'gem', price: 50, vip: false, img: 'yellow_tang', w: 112, rar: 'Hiếm', hab: 'Nước biển' },
+    'regal_blue_tang':      { name: 'Cá đuôi gai xanh',        cur: 'gem', price: 75, vip: false, img: 'regal_blue_tang', w: 119, rar: 'Sử thi', hab: 'Nước biển' },
+    'banggai_cardinalfish': { name: 'Cá hồng y Banggai',       cur: 'gem', price: 70, vip: false, img: 'banggai_cardinalfish', w: 106, rar: 'Sử thi', hab: 'Nước biển' },
+    'longnose_butterflyfish':{ name: 'Cá bướm mõm dài',         cur: 'gem', price: 70, vip: false, img: 'longnose_butterflyfish', w: 129, rar: 'Sử thi', hab: 'Nước biển' },
+    'mandarin_dragonet':    { name: 'Cá trạng nguyên',         cur: 'gem', price: 110, vip: false, img: 'mandarin_dragonet', w: 104, rar: 'Huyền thoại', hab: 'Nước biển' },
+    'moorish_idol':         { name: 'Cá thù lù cờ dài',        cur: 'gem', price: 110, vip: false, img: 'moorish_idol', w: 144, rar: 'Huyền thoại', hab: 'Nước biển' },
+    'emperor_angelfish':    { name: 'Cá thiên thần hoàng đế',  cur: 'gem', price: 120, vip: false, img: 'emperor_angelfish', w: 144, rar: 'Huyền thoại', hab: 'Nước biển' },
+    'betta':                { name: 'Cá betta xanh VIP',       cur: 'iap', priceText: '29.000đ', vip: true, img: 'blue_betta', w: 135, rar: 'Hiếm', hab: 'Nước ngọt' },
+    'thien-than':           { name: 'Cá thiên thần VIP',       cur: 'iap', priceText: '49.000đ', vip: true, img: 'angelfish', w: 125, rar: 'Hiếm', hab: 'Nước ngọt' },
+    'dia':                  { name: 'Cá đĩa VIP',              cur: 'iap', priceText: '59.000đ', vip: true, img: 'discus', w: 125, rar: 'Sử thi', hab: 'Nước ngọt' },
+    'koi':                  { name: 'Cá koi Kohaku VIP',       cur: 'iap', priceText: '79.000đ', vip: true, img: 'kohaku_koi', w: 160, rar: 'Sử thi', hab: 'Nước ngọt' },
+    'su-tu':                { name: 'Cá sư tử VIP',            cur: 'iap', priceText: '89.000đ', vip: true, img: 'lionfish', w: 140, rar: 'Sử thi', hab: 'Nước biển' },
+    'rong-vang':            { name: 'Cá rồng vàng VIP',        cur: 'iap', priceText: '99.000đ', vip: true, img: 'golden_arowana', w: 180, rar: 'Huyền thoại', hab: 'Nước ngọt' }
+  };
+  const MAX_DECOR = 14;
+  const DECOR = {
+    'marimo':             { name: 'Tảo cầu Marimo',            cur: 'coin', price: 20, layer: 'front', w: 65, hab: 'Nước ngọt' },
+    'java_moss':          { name: 'Thảm rêu Java',             cur: 'coin', price: 25, layer: 'front', w: 135, hab: 'Nước ngọt' },
+    'sea_lettuce':        { name: 'Rong xà lách biển',         cur: 'coin', price: 25, layer: 'front', w: 105, hab: 'Nước biển' },
+    'christmas_moss':     { name: 'Bụi rêu Christmas',         cur: 'coin', price: 30, layer: 'front', w: 110, hab: 'Nước ngọt' },
+    'halimeda':           { name: 'Rong đồng tiền',            cur: 'coin', price: 30, layer: 'front', w: 100, hab: 'Nước biển' },
+    'conch_shell':        { name: 'Vỏ ốc biển',                cur: 'coin', price: 35, layer: 'front', w: 75, hab: 'Nước biển' },
+    'river_pebbles':      { name: 'Cụm sỏi suối',              cur: 'coin', price: 40, layer: 'back', w: 108, hab: 'Nước ngọt' },
+    'flame_moss':         { name: 'Rêu lửa',                   cur: 'coin', price: 40, layer: 'front', w: 92, hab: 'Nước ngọt' },
+    'pellia_cushion':     { name: 'Thảm rêu Pellia',           cur: 'coin', price: 45, layer: 'front', w: 115, hab: 'Nước ngọt' },
+    'black_lava_stone':   { name: 'Đá nham thạch đen',         cur: 'coin', price: 60, layer: 'back', w: 117, hab: 'Cả hai loại hồ' },
+    'terracotta_jar':     { name: 'Hang chum đất nung',        cur: 'gem', price: 25, layer: 'front', w: 105, hab: 'Cả hai loại hồ' },
+    'clay_arch':          { name: 'Vòm gốm cổ',                cur: 'gem', price: 30, layer: 'front', w: 155, hab: 'Cả hai loại hồ' },
+    'gracilaria':         { name: 'Rong đỏ Gracilaria',        cur: 'gem', price: 30, layer: 'front', w: 115, hab: 'Nước biển' },
+    'red_sea_grapes':     { name: 'Rong nho đỏ',               cur: 'gem', price: 30, layer: 'front', w: 96, hab: 'Nước biển' },
+    'feather_caulerpa':   { name: 'Rong lông chim',            cur: 'gem', price: 30, layer: 'front', w: 96, hab: 'Nước biển' },
+    'driftwood_root':     { name: 'Rễ lũa phân nhánh',         cur: 'gem', price: 35, layer: 'back', w: 185, hab: 'Nước ngọt' },
+    'slate_shelf':        { name: 'Gờ đá phiến',               cur: 'gem', price: 35, layer: 'back', w: 147, hab: 'Cả hai loại hồ' },
+    'seiryu_stone':       { name: 'Đá Seiryu vân trắng',       cur: 'gem', price: 40, layer: 'back', w: 145, hab: 'Nước ngọt' },
+    'dragon_stone':       { name: 'Đá rồng nâu',               cur: 'gem', price: 40, layer: 'back', w: 145, hab: 'Nước ngọt' },
+    'terracotta_tubes':   { name: 'Cụm ống gốm trú ẩn',        cur: 'gem', price: 45, layer: 'back', w: 114, hab: 'Nước ngọt' },
+    'limestone_arch':     { name: 'Vòm đá vôi',                cur: 'gem', price: 50, layer: 'back', w: 142, hab: 'Nước biển' },
+    'celadon_lantern':    { name: 'Đèn gốm men ngọc',          cur: 'gem', price: 60, layer: 'back', w: 92, hab: 'Nước ngọt' },
+    'diving_helmet':      { name: 'Mũ lặn đồng cổ',            cur: 'gem', price: 70, layer: 'back', w: 95, hab: 'Nước biển' },
+    'shipwreck_hull':     { name: 'Xác thuyền gỗ',             cur: 'gem', price: 90, layer: 'back', w: 160, hab: 'Cả hai loại hồ' }
+  };
+
+  // Bản phát hành cửa hàng: chưa bán VIP (chưa nối Google Play Billing). Bật true khi đã tích hợp thanh toán thật.
+  let VIP_ON = false;   // bật khi cửa hàng Google Play trả về sản phẩm
+  // Mã sản phẩm "mua một lần" tạo trong Play Console (Kiếm tiền > Sản phẩm trong ứng dụng)
+  const IAP_IDS = {
+    fish: { 'betta': 'fish_betta', 'thien-than': 'fish_angelfish', 'dia': 'fish_discus', 'koi': 'fish_koi', 'su-tu': 'fish_lionfish', 'rong-vang': 'fish_arowana' },
+    tank: { 'nui': 'tank_nui' },
+    gems: ['gem_50', 'gem_120', 'gem_330', 'gem_900']   // hàng tiêu hao: mua được nhiều lần
+  };
+  const allIapIds = () => Object.values(IAP_IDS.fish).concat(Object.values(IAP_IDS.tank), IAP_IDS.gems);
+  const IAP = { prices: {}, busy: false };
+  const canBuyVip = (kind, id) => VIP_ON && !!IAP.prices[IAP_IDS[kind][id]];
+  const canBuyGems = id => !!IAP.prices[id];
+  const vipPrice = (kind, id, fallback) => IAP.prices[IAP_IDS[kind][id]] || fallback;
+  // Giao diện hồ: 2 miễn phí + 1 VIP. Ảnh nằm trong assets/ho/ (thay file để đổi hình)
+  const TANKS = {
+    rung:   { name: 'Rừng Amazon',       desc: 'Rêu, dương xỉ và lũa cổ',        vip: false, bg: 'ho/rung.webp',   plants: 'ho/rung_cay.webp' },
+    sacmau: { name: 'Vườn sắc màu',      desc: 'Thảm cây đỏ hồng rực rỡ',        vip: false, bg: 'ho/sacmau.webp', plants: 'ho/sacmau_cay.webp' },
+    trong:  { name: 'Hồ cát trống',      desc: 'Tự trang trí theo ý bạn',        vip: false, bg: 'ho/trong.webp',  plants: '', decor: true },
+    nui:    { name: 'Núi đá hoàng hôn',  desc: 'Đá Iwagumi dưới nắng vàng',      vip: true,  bg: 'ho/nui.webp',    plants: 'ho/nui_cay.webp', priceText: '69.000đ' }
+  };
+  // id cũ → id mới (giữ dữ liệu đã lưu)
+  const LEGACY = { 'bay-mau': 'neon', 'ca-vang': 'ember' };
+
+  // ---------- Ảnh ----------
+  const IMG = {};
+  const loadImg = src => { const i = new Image(); i.src = src; return i; };
+  for (const id in TANKS) {
+    IMG['tank_' + id] = loadImg('assets/' + TANKS[id].bg);
+    if (TANKS[id].plants) IMG['plant_' + id] = loadImg('assets/' + TANKS[id].plants);
+  }
+  for (const id in DECOR) IMG['decor_' + id] = loadImg('assets/decor/' + id + '.webp');
+  IMG.glass = loadImg('assets/kinh.webp');
+  for (const id in FISH_TYPES) IMG[id] = loadImg('assets/ca/' + FISH_TYPES[id].img + '.webp');
+  const ready = i => i && i.complete && i.naturalWidth > 0;
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function defaultState() {
+    return {
+      coins: 20,
+      owned: ['neon', 'neon', 'neon'],
+      tasks: [
+        { id: 't1', name: 'Uống 1 ly nước', reward: 5 },
+        { id: 't2', name: 'Đi bộ 10 phút', reward: 10 },
+        { id: 't3', name: 'Học 25 phút', reward: 15 },
+        { id: 't4', name: 'Dọn bàn làm việc', reward: 8 }
+      ],
+      done: {},          // taskId -> ngày làm (YYYY-M-D)
+      totalDone: 0,
+      clean: 100,        // độ sạch nước khi lưu lần cuối
+      cleanAt: Date.now(),
+      focus: null,       // { end, total, strict, hurt, fs } khi đang khoá
+      focusMin: 0,       // tổng phút tập trung đã hoàn thành
+      giftsClaimed: 0,   // số quà 3 ngày đầu đã nhận
+      giftDay: '',       // ngày nhận quà gần nhất
+      bonusPlant: 0,     // cấp cây tặng thêm
+      sick: [],          // chỉ số các con cá đang ốm
+      fed: 70, fedAt: Date.now(),   // độ no của cá khi lưu lần cuối
+      feedDay: '', feedN: 0,         // số lần cho ăn có thưởng trong ngày
+      tank: 'rung',      // hồ đang dùng
+      vipTanks: [],      // hồ VIP đã mở
+      streak: { count: 0, last: '', freezes: 2, week: 0 },
+      gems: 0,           // kim cương
+      gemTokens: [],     // mã giao dịch gói kim cương đã cộng (tránh cộng hai lần)
+      welcomeGems: false,
+      adDay: '', adN: 0, adAt: 0,   // lượt xem quảng cáo thưởng trong ngày
+      decorOwned: [],    // đồ trang trí đã mua (dùng lại nhiều lần)
+      decor: [],         // đồ đang đặt trong hồ cát trống: { uid, id, x, y, flip, layer, s }
+      stash: []          // cá cất trong kho (không ở trong hồ)
+    };
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const st = Object.assign(defaultState(), JSON.parse(raw));
+        const def = defaultState();
+        st.owned = (Array.isArray(st.owned) ? st.owned : def.owned).map(id => LEGACY[id] || id).filter(id => FISH_TYPES[id]).slice(0, MAX_FISH);
+        if (!st.owned.length) st.owned = def.owned;
+        st.sick = (Array.isArray(st.sick) ? st.sick : []).filter(i => Number.isInteger(i) && i >= 0 && i < st.owned.length);
+        st.vipTanks = (Array.isArray(st.vipTanks) ? st.vipTanks : []).filter(id => TANKS[id] && TANKS[id].vip);
+        if (!TANKS[st.tank] || (TANKS[st.tank].vip && !st.vipTanks.includes(st.tank))) st.tank = 'rung';
+        st.streak = Object.assign(def.streak, st.streak && typeof st.streak === 'object' ? st.streak : {});
+        if (!Array.isArray(st.tasks)) st.tasks = def.tasks;
+        if (!st.done || typeof st.done !== 'object') st.done = {};
+        if (st.focus && !(st.focus.end > 0 && st.focus.total > 0)) st.focus = null;
+        for (const k of ['coins', 'totalDone', 'focusMin', 'bonusPlant', 'giftsClaimed']) if (!Number.isFinite(st[k])) st[k] = def[k];
+        if (!Number.isFinite(st.fed) || !Number.isFinite(st.fedAt)) { st.fed = 100; st.fedAt = Date.now(); }
+        if (typeof st.feedDay !== 'string' || !Number.isFinite(st.feedN)) { st.feedDay = ''; st.feedN = 0; }
+        if (!Number.isFinite(st.clean) || !Number.isFinite(st.cleanAt)) { st.clean = 100; st.cleanAt = Date.now(); }
+        for (const k of ['gems', 'adN', 'adAt']) if (!Number.isFinite(st[k]) || st[k] < 0) st[k] = def[k];
+        if (typeof st.adDay !== 'string') st.adDay = '';
+        st.welcomeGems = !!st.welcomeGems;
+        st.gemTokens = (Array.isArray(st.gemTokens) ? st.gemTokens : []).filter(x => typeof x === 'string').slice(-40);
+        st.decorOwned = (Array.isArray(st.decorOwned) ? st.decorOwned : []).filter((id, i, a) => DECOR[id] && a.indexOf(id) === i);
+        st.stash = (Array.isArray(st.stash) ? st.stash : []).map(id => LEGACY[id] || id).filter(id => FISH_TYPES[id]).slice(0, 60);
+        st.decor = (Array.isArray(st.decor) ? st.decor : []).filter(p => p && DECOR[p.id] && Number.isFinite(p.x) && Number.isFinite(p.y)).slice(0, MAX_DECOR)
+          .map(p => ({ uid: String(p.uid || Math.random().toString(36).slice(2)), id: p.id, x: clamp(p.x, 0, W), y: clamp(p.y, 300, H), flip: !!p.flip, layer: p.layer === 'back' ? 'back' : 'front', s: Number.isFinite(p.s) ? clamp(p.s, 0.35, 2.6) : 1 }));
+        return st;
+      }
+    } catch (e) { /* bỏ qua, dùng mặc định */ }
+    return defaultState();
+  }
+  let S = load();
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* không lưu được thì thôi */ }
+  }
+
+  function todayKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  // Nước tự bẩn dần: mất 1 điểm mỗi 15 phút
+  function curClean() {
+    return clamp(S.clean - (Date.now() - S.cleanAt) / 60000 / 15, 0, 100);
+  }
+  // Cá đói dần: hết 100 điểm sau 10 giờ
+  function curFed() {
+    return clamp(S.fed - (Date.now() - S.fedAt) / 60000 / 6, 0, 100);
+  }
+  function setFed(v) { S.fed = clamp(v, 0, 100); S.fedAt = Date.now(); }
+  function setClean(v) {
+    S.clean = clamp(v, 0, 100);
+    S.cleanAt = Date.now();
+  }
+
+  function plantPoints() { return S.totalDone + S.focusMin / 25; }
+  function plantLevel() {
+    return clamp(1 + Math.floor(plantPoints() / 5) + (S.bonusPlant || 0), 1, 5);
+  }
+
+  // ---------- Chuỗi ngày (có đóng băng) ----------
+  function dayNum(key) {
+    const [y, m, d] = key.split('-').map(Number);
+    return Math.floor(Date.UTC(y, m - 1, d) / 864e5);
+  }
+  const weekStart = n => n - ((n + 3) % 7);          // thứ Hai của tuần
+  function refillFreezes() {
+    const w = weekStart(dayNum(todayKey()));
+    if (S.streak.week !== w) { S.streak.week = w; S.streak.freezes = 2; }
+  }
+  // Số ngày chuỗi đang hiển thị (0 nếu đã đứt)
+  function streakShown() {
+    const st = S.streak;
+    if (!st.last) return 0;
+    const now = dayNum(todayKey());
+    const gap = now - dayNum(st.last);
+    if (gap <= 1) return st.count;
+    const fr = st.week === weekStart(now) ? st.freezes : 2;
+    return gap - 1 <= fr ? st.count : 0;
+  }
+  // Gọi khi có hoạt động (xong nhiệm vụ / xong phiên). Trả về lời nhắn nếu có.
+  function markActive() {
+    const st = S.streak, today = todayKey();
+    if (st.last === today) return '';
+    refillFreezes();
+    let msg = '';
+    if (!st.last) st.count = 1;
+    else {
+      const gap = dayNum(today) - dayNum(st.last);
+      if (gap === 1) st.count++;
+      else {
+        const missed = gap - 1;
+        if (missed <= st.freezes) {
+          st.freezes -= missed; st.count++;
+          msg = `Đã dùng ${missed} lượt đóng băng để giữ chuỗi.`;
+        } else { st.count = 1; msg = 'Chuỗi cũ đã đứt, bắt đầu lại từ 1.'; }
+      }
+    }
+    st.last = today;
+    return msg;
+  }
+
+  function el(tag, props, ...children) {
+    const node = document.createElement(tag);
+    if (props) for (const k in props) {
+      if (k === 'class') node.className = props[k];
+      else if (k === 'onclick') node.onclick = props[k];
+      else if (k === 'disabled') node.disabled = props[k];
+      else if (k.startsWith('aria-')) node.setAttribute(k, props[k]);
+      else node[k] = props[k];
+    }
+    for (const c of children) node.append(c);
+    return node;
+  }
+
+  const $ = id => document.getElementById(id);
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function icon(name) {
+    const svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('class', 'ic');
+    const u = document.createElementNS(SVGNS, 'use');
+    u.setAttribute('href', '#i-' + name);
+    svg.append(u);
+    return svg;
+  }
+  // Chữ nổi bay lên trên hồ khi nhận thưởng
+  function floatText(msg) {
+    const f = document.createElement('div');
+    f.className = 'floatfx';
+    f.textContent = msg;
+    f.style.left = (14 + Math.random() * 40) + 'px';
+    f.style.top = '58px';
+    $('stage').append(f);
+    setTimeout(() => f.remove(), 1700);
+  }
+  let toastTimer = 0;
+  function say(msg) {
+    $('status').textContent = msg;
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  // ---------- Âm thanh (tạo bằng WebAudio, không cần file) ----------
+  const AU = (() => {
+    const CFG_KEY = 'ho-ca-audio-v1';
+    const cfg = Object.assign({ muted: false, vol: 0.6, ambient: true, music: true, sfx: true },
+      (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY)) || {}; } catch (e) { return {}; } })());
+    cfg.vol = clamp(Number(cfg.vol) || 0, 0, 1);
+    const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) { /* bỏ qua */ } };
+
+    let ac = null, master = null, sfxBus = null, ambBus = null, musBus = null, reverb = null, brownBuf = null, whiteBuf = null;
+    let musOn = false, nextChord = 0, chordIdx = 0, nextNote = 0;
+    let ambOn = false, ambNodes = [], timer = 0, nextBubble = 0, nextDrop = 0, nextSwish = 0;
+    let focusing = false, preview = false;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+
+    function makeNoiseBuffers() {
+      const sr = ac.sampleRate, L = Math.floor(sr * 6), X = Math.floor(sr * 0.4);
+      const mk = brown => {
+        const raw = new Float32Array(L + X);
+        let last = 0;
+        for (let i = 0; i < raw.length; i++) {
+          const w = Math.random() * 2 - 1;
+          if (brown) { last = (last + 0.02 * w) / 1.02; raw[i] = last * 3.2; } else raw[i] = w * 0.6;
+        }
+        // làm mượt chỗ nối vòng lặp để không bị "tách"
+        for (let i = 0; i < X; i++) { const t = i / X; raw[i] = raw[i] * t + raw[L + i] * (1 - t); }
+        const buf = ac.createBuffer(1, L, sr);
+        buf.getChannelData(0).set(raw.subarray(0, L));
+        return buf;
+      };
+      brownBuf = mk(true); whiteBuf = mk(false);
+    }
+
+    // Tiếng vang mềm để nhạc nghe như trong phòng rộng
+    function makeImpulse() {
+      const sr = ac.sampleRate, len = Math.floor(sr * 3.4);
+      const buf = ac.createBuffer(2, len, sr);
+      for (let c = 0; c < 2; c++) {
+        const d = buf.getChannelData(c);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+      }
+      return buf;
+    }
+
+    function ensure() {
+      if (!ac) {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        try { ac = new C(); } catch (e) { return null; }
+        master = ac.createGain();
+        const comp = ac.createDynamicsCompressor();
+        master.connect(comp); comp.connect(ac.destination);
+        sfxBus = ac.createGain(); sfxBus.connect(master);
+        ambBus = ac.createGain(); ambBus.gain.value = 0; ambBus.connect(master);
+        reverb = ac.createConvolver(); reverb.buffer = makeImpulse();
+        const wet = ac.createGain(); wet.gain.value = 0.55;
+        reverb.connect(wet); wet.connect(master);
+        makeNoiseBuffers();
+        applyVol();
+      }
+      if (ac.state === 'suspended') ac.resume().catch(() => {});
+      return ac;
+    }
+    function applyVol() { if (master) master.gain.setTargetAtTime(cfg.muted ? 0 : cfg.vol, ac.currentTime, 0.05); }
+
+    const pan = v => {
+      if (!ac.createStereoPanner) return null;
+      const p = ac.createStereoPanner(); p.pan.value = v; return p;
+    };
+    function route(node, bus, p) { if (p) { node.connect(p); p.connect(bus); } else node.connect(bus); }
+
+    // ---- Tiếng hồ cá: ù nước sâu + dòng chảy + bọt khí + giọt nước + cá quẫy ----
+    function loopSrc(buf, t) {
+      const s = ac.createBufferSource(); s.buffer = buf; s.loop = true;
+      s.start(t, Math.random() * 4); ambNodes.push(s); return s;
+    }
+    function lfo(freq, depth, target, t) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = freq; g.gain.value = depth; o.connect(g); g.connect(target); o.start(t);
+      ambNodes.push(o); return o;
+    }
+    function ambStart() {
+      if (ambOn || !ensure()) return;
+      ambOn = true; ambNodes = [];
+      const t = ac.currentTime;
+      // 1) ù nước sâu
+      const b = loopSrc(brownBuf, t), lp = ac.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 380;
+      const gb = ac.createGain(); gb.gain.value = 0.34;
+      b.connect(lp); lp.connect(gb); gb.connect(ambBus);
+      lfo(0.08, 0.07, gb.gain, t);
+      // 2) dòng chảy của máy lọc
+      const w = loopSrc(whiteBuf, t), bp = ac.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = 820; bp.Q.value = 0.6;
+      const gw = ac.createGain(); gw.gain.value = 0.05;
+      w.connect(bp); bp.connect(gw); gw.connect(ambBus);
+      lfo(0.19, 0.018, gw.gain, t); lfo(0.11, 240, bp.frequency, t);
+      // 3) lấp lánh rất nhẹ
+      const w2 = loopSrc(whiteBuf, t), hp = ac.createBiquadFilter();
+      hp.type = 'highpass'; hp.frequency.value = 4200;
+      const gs = ac.createGain(); gs.gain.value = 0.006;
+      w2.connect(hp); hp.connect(gs); gs.connect(ambBus);
+      lfo(0.27, 0.004, gs.gain, t);
+      // 4) tiếng bơm lọc rất khẽ
+      [[57, 0.012], [114, 0.004]].forEach(([f, v]) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = f; g.gain.value = v;
+        o.connect(g); g.connect(ambBus); o.start(t); ambNodes.push(o);
+      });
+      ambBus.gain.cancelScheduledValues(t);
+      ambBus.gain.setValueAtTime(ambBus.gain.value, t);
+      ambBus.gain.linearRampToValueAtTime(0.45, t + 3);   // tiếng hồ nền: nhỏ, để nhạc là chính
+      nextBubble = t + 0.8; nextDrop = t + rnd(4, 9); nextSwish = t + rnd(6, 12);
+      startTimer();
+      schedule();
+    }
+    function ambStop() {
+      if (!ambOn) return;
+      ambOn = false; stopTimerIfIdle();
+      const t = ac.currentTime, nodes = ambNodes; ambNodes = [];
+      ambBus.gain.cancelScheduledValues(t);
+      ambBus.gain.setValueAtTime(ambBus.gain.value, t);
+      ambBus.gain.linearRampToValueAtTime(0, t + 1.8);
+      setTimeout(() => nodes.forEach(n => { try { n.stop(); } catch (e) { /* đã dừng */ } }), 2300);
+    }
+    function bubble(t) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      const f = rnd(260, 820);
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(f * rnd(1.7, 2.5), t + rnd(0.07, 0.12));
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(rnd(0.04, 0.1), t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+      o.connect(g); route(g, ambBus, pan(rnd(-0.8, 0.8)));
+      o.start(t); o.stop(t + 0.2);
+    }
+    function drop(t) {
+      const p = pan(rnd(-0.6, 0.6));
+      [[1, 0], [0.35, 0.21]].forEach(([v, dt]) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(1500, t + dt);
+        o.frequency.exponentialRampToValueAtTime(420, t + dt + 0.12);
+        g.gain.setValueAtTime(0.0001, t + dt);
+        g.gain.exponentialRampToValueAtTime(0.08 * v, t + dt + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.2);
+        o.connect(g); route(g, ambBus, p);
+        o.start(t + dt); o.stop(t + dt + 0.25);
+      });
+    }
+    function swish(t) {
+      const s = ac.createBufferSource(); s.buffer = whiteBuf;
+      const bp = ac.createBiquadFilter(), g = ac.createGain();
+      bp.type = 'bandpass'; bp.Q.value = 1.1;
+      const dir = Math.random() < 0.5;
+      bp.frequency.setValueAtTime(dir ? 450 : 1500, t);
+      bp.frequency.exponentialRampToValueAtTime(dir ? 1500 : 450, t + 0.55);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.05, t + 0.18);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+      s.connect(bp); bp.connect(g); route(g, ambBus, pan(dir ? -0.5 : 0.5));
+      s.start(t, Math.random() * 3, 0.7);
+    }
+    function startTimer() { if (!timer) timer = setInterval(schedule, 400); }
+    function stopTimerIfIdle() { if (!ambOn && !musOn) { clearInterval(timer); timer = 0; } }
+
+    // ---- Nhạc êm: hợp âm pad chậm + vài nốt đàn thưa, tự sinh, không lặp lại y hệt ----
+    const CHORDS = [
+      [110, 220, 261.6, 329.6, 392],        // Am7
+      [87.3, 174.6, 220, 261.6, 329.6],     // Fmaj7
+      [130.8, 196, 261.6, 329.6, 493.9],    // Cmaj7
+      [98, 196, 246.9, 293.7, 329.6]        // G6
+    ];
+    const PENTA = [440, 523.3, 587.3, 659.3, 784, 880, 1046.5];   // la thứ ngũ cung
+    function pad(freqs, t, dur) {
+      const bus = musBus; if (!bus) return;
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 850; lp.Q.value = 0.4;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(1, t + 2.6);
+      g.gain.setValueAtTime(1, t + dur - 0.2);
+      g.gain.linearRampToValueAtTime(0.0001, t + dur + 3.2);
+      lp.connect(g); g.connect(bus);
+      freqs.forEach((f, i) => {
+        [['sine', 0], ['triangle', rnd(-5, 5)]].forEach(([type, cents]) => {
+          const o = ac.createOscillator(), v = ac.createGain();
+          o.type = type; o.frequency.value = f; o.detune.value = cents;
+          v.gain.value = (type === 'sine' ? 0.05 : 0.018) / (1 + i * 0.12);
+          o.connect(v); v.connect(lp);
+          o.start(t); o.stop(t + dur + 3.4);
+        });
+      });
+    }
+    function pluck(f, t) {
+      const bus = musBus; if (!bus) return;
+      const o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), p = pan(rnd(-0.5, 0.5));
+      o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2;
+      const v2 = ac.createGain(); v2.gain.value = 0.18;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.1, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+      o.connect(g); o2.connect(v2); v2.connect(g);
+      if (p) { g.connect(p); p.connect(bus); } else g.connect(bus);
+      o.start(t); o2.start(t); o.stop(t + 2.5); o2.stop(t + 2.5);
+    }
+    function musStart() {
+      if (musOn || !ensure()) return;
+      musOn = true;
+      musBus = ac.createGain(); musBus.gain.value = 0; musBus.connect(master); musBus.connect(reverb);
+      const t = ac.currentTime;
+      musBus.gain.setValueAtTime(0.0001, t);
+      musBus.gain.linearRampToValueAtTime(0.7, t + 4);
+      nextChord = t + 0.2; chordIdx = Math.floor(Math.random() * CHORDS.length); nextNote = t + 3.5;
+      startTimer();
+      schedule();
+    }
+    function musStop() {
+      if (!musOn) return;
+      musOn = false; stopTimerIfIdle();
+      const old = musBus; musBus = null;
+      const t = ac.currentTime;
+      old.gain.cancelScheduledValues(t);
+      old.gain.setValueAtTime(old.gain.value, t);
+      old.gain.linearRampToValueAtTime(0, t + 2.2);
+      setTimeout(() => { try { old.disconnect(); } catch (e) { /* đã tách */ } }, 2600);
+    }
+
+    function schedule() {
+      if (!ambOn && !musOn) return;
+      const horizon = ac.currentTime + 1.6;
+      if (musOn) {
+        while (nextChord < horizon) {
+          pad(CHORDS[chordIdx % CHORDS.length], nextChord, 8);
+          chordIdx++; nextChord += 8;
+        }
+        while (nextNote < horizon) {
+          pluck(PENTA[Math.floor(Math.random() * PENTA.length)], nextNote);
+          nextNote += rnd(1.6, 4.2);
+        }
+      }
+      if (!ambOn) return;
+      while (nextBubble < horizon) {
+        const n = Math.random() < 0.35 ? 2 + Math.floor(Math.random() * 3) : 1;
+        for (let k = 0; k < n; k++) bubble(nextBubble + k * rnd(0.06, 0.15));
+        nextBubble += rnd(0.5, 2.8);
+      }
+      while (nextDrop < horizon) { drop(nextDrop); nextDrop += rnd(7, 20); }
+      while (nextSwish < horizon) { swish(nextSwish); nextSwish += rnd(9, 24); }
+    }
+    function sync() {
+      const wantAmb = !cfg.muted && (cfg.ambient || preview);   // tiếng nước chảy cả khi chưa khoá; nhạc nền chỉ khi tập trung
+      const wantMus = !cfg.muted && ((focusing && cfg.music) || preview);
+      if (wantAmb || wantMus) ensure();
+      if (!ac) return;
+      if (wantAmb) ambStart(); else ambStop();
+      if (wantMus) musStart(); else musStop();
+    }
+
+    // ---- Âm thanh nút bấm & thưởng ----
+    function tone(f, t, dur, type, vol, slide, p) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); route(g, sfxBus, p || null);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    function sweep(t, dur, f0, f1, vol) {
+      const s = ac.createBufferSource(); s.buffer = whiteBuf;
+      const bp = ac.createBiquadFilter(), g = ac.createGain();
+      bp.type = 'bandpass'; bp.Q.value = 0.9;
+      bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.4);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(bp); bp.connect(g); g.connect(sfxBus);
+      s.start(t, Math.random() * 3, dur + 0.05);
+    }
+    const bell = (f, t, vol) => { tone(f, t, 1.6, 'sine', vol); tone(f * 2.76, t, 0.9, 'sine', vol * 0.25); tone(f * 5.4, t, 0.4, 'sine', vol * 0.08); };
+    const SFX = {
+      click: t => tone(780, t, 0.07, 'sine', 0.11, 420),
+      pop: t => tone(520, t, 0.12, 'sine', 0.14, 940),
+      coin: t => { tone(1318.5, t, 0.1, 'triangle', 0.16); tone(1975.5, t + 0.07, 0.4, 'triangle', 0.16); },
+      claim: t => { SFX.coin(t); [1046.5, 1318.5, 1568].forEach((f, i) => tone(f, t + 0.16 + i * 0.07, 0.25, 'triangle', 0.1)); },
+      sparkle: t => [0, 1, 2, 3, 4].forEach(i => tone(rnd(2400, 4200), t + i * 0.06, 0.2, 'sine', 0.05)),
+      buy: t => { tone(380, t, 0.14, 'sine', 0.22, 900); tone(1568, t + 0.12, 0.3, 'triangle', 0.12); tone(2093, t + 0.2, 0.4, 'triangle', 0.1); },
+      error: t => { tone(210, t, 0.2, 'triangle', 0.2, 130); tone(210, t + 0.16, 0.22, 'triangle', 0.2, 120); },
+      start: t => { sweep(t, 1.1, 260, 1300, 0.12); tone(261.6, t, 1.0, 'sine', 0.14); tone(392, t + 0.15, 1.1, 'sine', 0.12); tone(523.3, t + 0.3, 1.4, 'sine', 0.1); },
+      finish: t => { [523.3, 659.3, 784, 1046.5].forEach((f, i) => bell(f, t + i * 0.24, 0.16)); },
+      sick: t => { tone(440, t, 0.5, 'sine', 0.18, 210); tone(392, t + 0.45, 0.6, 'sine', 0.16, 180); },
+      gift: t => { [523.3, 659.3, 784, 1046.5, 1318.5].forEach((f, i) => tone(f, t + i * 0.1, 0.5, 'triangle', 0.14)); SFX.sparkle(t + 0.45); },
+      whoosh: t => sweep(t, 0.4, 500, 2200, 0.07)
+    };
+    function sfx(name) {
+      if (cfg.muted || !cfg.sfx || !SFX[name] || !ensure()) return;
+      try { SFX[name](ac.currentTime + 0.005); } catch (e) { /* bỏ qua */ }
+    }
+
+    return {
+      cfg, sfx, sync,
+      node: () => ({ ac, master }),
+      unlock() { ensure(); sync(); },
+      setFocus(b) { focusing = !!b; if (focusing) preview = false; sync(); },
+      setPreview(b) { preview = !!b; sync(); },
+      isPreview: () => preview,
+      isRunning: () => !!ac && ac.state === 'running',
+      needsGesture: () => !ac || ac.state !== 'running',
+      setVol(v) { cfg.vol = clamp(v, 0, 1); saveCfg(); if (ensure()) applyVol(); },
+      setMuted(m) { cfg.muted = !!m; saveCfg(); if (ac) applyVol(); sync(); },
+      setOpt(k, v) { cfg[k] = !!v; saveCfg(); sync(); }
+    };
+  })();
+
+  // Trình duyệt chỉ cho phát tiếng sau khi người dùng bấm/chạm lần đầu
+  let audioHinted = false;
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev =>
+    document.addEventListener(ev, () => { if (AU.needsGesture()) AU.unlock(); }, { capture: true }));
+  // Tiếng bấm cho mọi nút
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest && e.target.closest('.btn, .tabs button, .dur, .iconbtn, .del');
+    if (b && !b.disabled) AU.sfx('click');
+  }, true);
+
+
+  function syncSoundUI() {
+    const c = AU.cfg;
+    document.querySelectorAll('.sndtoggle').forEach(b => b.classList.toggle('off', c.muted));
+    $('musOpt').checked = c.music;
+    $('vol').value = Math.round(c.vol * 100);
+    $('volTxt').textContent = c.muted ? 'Đang tắt tiếng' : Math.round(c.vol * 100) + '%';
+    $('ambOpt').checked = c.ambient;
+    $('sfxOpt').checked = c.sfx;
+    $('previewBtn').textContent = AU.isPreview() ? 'Dừng nghe thử' : 'Nghe thử nhạc và tiếng hồ';
+  }
+  document.querySelectorAll('.sndtoggle').forEach(b => b.onclick = () => {
+    AU.setMuted(!AU.cfg.muted);
+    syncSoundUI();
+    say(AU.cfg.muted ? 'Đã tắt tiếng.' : 'Đã bật tiếng.');
+    if (!AU.cfg.muted) AU.sfx('pop');
+  });
+  $('vol').addEventListener('input', e => {
+    if (AU.cfg.muted) AU.setMuted(false);
+    AU.setVol(e.target.value / 100);
+    syncSoundUI();
+  });
+  $('vol').addEventListener('change', () => AU.sfx('coin'));
+  $('musOpt').onchange = e => AU.setOpt('music', e.target.checked);
+  $('ambOpt').onchange = e => AU.setOpt('ambient', e.target.checked);
+  $('sfxOpt').onchange = e => AU.setOpt('sfx', e.target.checked);
+  $('previewBtn').onclick = () => {
+    if (AU.cfg.muted) AU.setMuted(false);
+    AU.setPreview(!AU.isPreview());
+    syncSoundUI();
+  };
+
+  // ---------- Hộp thoại (quà, tóm tắt phiên) ----------
+  const modalQ = [];
+  let modalOpen = false;
+  function nextModal() {
+    const m = modalQ.shift();
+    if (!m) { modalOpen = false; $('modal').classList.add('hidden'); return; }
+    modalOpen = true;
+    AU.sfx('pop');
+    $('mTitle').textContent = m.title;
+    const body = $('mBody');
+    body.innerHTML = '';
+    m.lines.forEach(l => {
+      if (Array.isArray(l)) body.append(el('div', { class: 'mrow' }, el('span', null, l[0]), el('b', null, l[1])));
+      else body.append(el('p', null, l));
+    });
+    $('mOk').textContent = m.btn || 'Tiếp tục';
+    $('modal').classList.remove('hidden');
+    $('mOk').onclick = () => { if (m.onOk) m.onOk(); nextModal(); };
+    $('mOk').focus();
+  }
+  function showModal(title, lines, btn, onOk) {
+    modalQ.push({ title, lines, btn, onOk });
+    if (!modalOpen) nextModal();
+  }
+
+  // Quà 3 ngày đầu: mỗi ngày mở app có một thay đổi nhìn thấy trong hồ
+  const GIFTS = [
+    { title: 'Quà ngày 1', text: 'Chào mừng bạn! Hồ có thêm một chú cá cardinal.',
+      apply() { if (S.owned.length < MAX_FISH) S.owned.push('cardinal'); else S.coins += 20; } },
+    { title: 'Quà ngày 2', text: 'Hồ nhận thêm một cụm cây thuỷ sinh (cây lên 1 cấp).',
+      apply() { S.bonusPlant = 1; } },
+    { title: 'Quà ngày 3', text: 'Tặng bạn 30 xu để chọn con cá mình thích trong cửa hàng.',
+      apply() { S.coins += 30; } }
+  ];
+  let giftQueued = false;
+  function maybeGift() {
+    if (S.focus || giftQueued || S.giftsClaimed >= GIFTS.length || S.giftDay === todayKey()) return;
+    const g = GIFTS[S.giftsClaimed];
+    giftQueued = true;
+    showModal(g.title, [g.text, 'Mỗi ngày mở hồ đều có quà trong 3 ngày đầu.'], 'Nhận quà', () => {
+      g.apply();
+      AU.sfx('gift');
+      S.giftsClaimed++;
+      S.giftDay = todayKey();
+      giftQueued = false;
+      save(); syncFish(); renderAll();
+      burstSparkles(40);
+      say('Đã nhận quà. Xem hồ của bạn nhé!');
+    });
+  }
+
+  // ---------- Cá ốm khi rời app (chế độ đặt điện thoại xuống) ----------
+  function hurtFish(sec) {
+    if (!S.focus) return;
+    S.focus.hurt = (S.focus.hurt || 0) + 1;
+    if (S.focus.hurt > 3) return;                    // tối đa 3 con ốm mỗi phiên
+    const healthy = S.owned.map((_, i) => i).filter(i => !S.sick.includes(i));
+    if (!healthy.length) return;
+    const i = healthy[Math.floor(Math.random() * healthy.length)];
+    S.sick.push(i);
+    AU.sfx('sick');
+    save();
+    say(`Bạn rời app ${Math.round(sec)} giây nên ${FISH_TYPES[S.owned[i]].name} bị ốm. Xong một phiên tập trung là khỏi.`);
+    renderStatus();
+  }
+  let awayStart = 0, fsTimer = 0;
+  function awayBegin() { if (S.focus && S.focus.strict && !awayStart) awayStart = Date.now(); }
+  function awayEnd() {
+    if (!awayStart) return;
+    const sec = (Date.now() - awayStart) / 1000;
+    awayStart = 0;
+    if (S.focus && S.focus.strict && sec >= 10) hurtFish(sec);
+  }
+  document.addEventListener('visibilitychange', () => document.hidden ? awayBegin() : awayEnd());
+  window.addEventListener('blur', awayBegin);
+  window.addEventListener('focus', awayEnd);
+
+  // ---------- Toàn màn hình ----------
+  const stage = $('stage');
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  function isFs() { return !!fsEl() || stage.classList.contains('pseudo-fs'); }
+  function syncFsClass() {
+    const on = isFs();
+    stage.classList.toggle('is-fs', on);
+    document.body.classList.toggle('lock-scroll', on);
+    if (!on) stage.classList.remove('idle');
+    $('fsBtn').setAttribute('aria-label', on ? 'Thoát toàn màn hình (F)' : 'Toàn màn hình (F)');
+    clearTimeout(fsTimer);
+    if (!on && S.focus && S.focus.strict && S.focus.fs) {
+      fsTimer = setTimeout(() => { if (S.focus && !isFs()) hurtFish(10); }, 10000);
+    }
+    try { if (window.AndroidFS) window.AndroidFS.setImmersive(on); } catch (e) { /* không phải app Android */ }
+    resizeCanvas();
+    wakeIdle();
+  }
+  async function enterFs() {
+    // Trong app Android dùng chế độ phủ kín của chính app (WebView không hỗ trợ Fullscreen API)
+    const req = window.AndroidFS ? null : (stage.requestFullscreen || stage.webkitRequestFullscreen);
+    if (req) {
+      try { await req.call(stage); syncFsClass(); return; } catch (e) { /* thử cách dự phòng */ }
+    }
+    stage.classList.add('pseudo-fs');   // iPhone Safari không có API toàn màn hình
+    syncFsClass();
+  }
+  async function exitFs() {
+    stage.classList.remove('pseudo-fs');
+    if (fsEl()) {
+      try { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) { /* bỏ qua */ }
+    }
+    syncFsClass();
+  }
+  function toggleFs() { AU.sfx('whoosh'); isFs() ? exitFs() : enterFs(); }
+  $('fsBtn').onclick = toggleFs;
+  $('enterFs').onclick = enterFs;
+  document.addEventListener('fullscreenchange', syncFsClass);
+  document.addEventListener('webkitfullscreenchange', syncFsClass);
+  document.addEventListener('keydown', e => {
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (e.key === 'f' || e.key === 'F') toggleFs();
+    if (e.key === 'Escape' && stage.classList.contains('pseudo-fs') && !modalOpen) exitFs();
+  });
+  // Ẩn nút khi không động chuột/chạm sau 3 giây (khi toàn màn hình hoặc đang khoá)
+  let idleTimer = 0;
+  function wakeIdle() {
+    stage.classList.remove('idle');
+    clearTimeout(idleTimer);
+    if (isFs() || S.focus) idleTimer = setTimeout(() => stage.classList.add('idle'), 3000);
+  }
+  ['pointermove', 'pointerdown', 'keydown', 'touchstart'].forEach(ev =>
+    stage.addEventListener(ev, wakeIdle, { passive: true }));
+
+  // Giữ màn hình sáng khi đang khoá
+  let wakeLock = null;
+  async function holdScreen(on) {
+    try {
+      if (on && 'wakeLock' in navigator && !wakeLock) {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; });
+      } else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch (e) { /* không hỗ trợ thì thôi */ }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && S.focus) holdScreen(true);
+  });
+  window.addEventListener('beforeunload', e => { if (S.focus) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ---------- Nhiệm vụ ----------
+  function completeTask(id) {
+    const task = S.tasks.find(t => t.id === id);
+    if (!task || S.done[id] === todayKey()) return;
+    S.done[id] = todayKey();
+    S.totalDone++;
+    S.coins += task.reward;
+    AU.sfx('claim');
+    setClean(curClean() + 6);
+    let extra = 0;
+    if (Math.random() < 0.2) {                       // 20%: thưởng bất ngờ
+      extra = 5 + Math.floor(Math.random() * 11);
+      setTimeout(() => AU.sfx('sparkle'), 450);
+      S.coins += extra;
+      burstSparkles(36);
+    }
+    const note = markActive();
+    floatText('+' + (task.reward + extra) + ' xu');
+    say((extra ? `Bất ngờ! +${task.reward} xu và thêm ${extra} xu thưởng.`
+               : `+${task.reward} xu. Nước sạch hơn một chút.`) + (note ? ' ' + note : ''));
+    save(); renderAll();
+  }
+
+  function deleteTask(id) {
+    if (!confirm('Xoá nhiệm vụ này?')) return;
+    S.tasks = S.tasks.filter(t => t.id !== id);
+    delete S.done[id];
+    save(); renderAll();
+  }
+
+  function renderTasks() {
+    const box = $('taskList');
+    box.innerHTML = '';
+    const today = todayKey();
+    let done = 0;
+    S.tasks.forEach(task => {
+      const d = S.done[task.id] === today;
+      if (d) done++;
+      box.append(el('div', { class: 'quest' + (d ? ' done' : '') },
+        el('div', { class: 'q-ic' }, icon(d ? 'check' : 'scroll')),
+        el('div', { class: 'name' }, task.name,
+          el('div', { class: 'reward' }, icon('coin'), `+${task.reward}`)),
+        el('button', { class: 'btn sm ' + (d ? 'ghost' : 'green'), disabled: d,
+          onclick: () => completeTask(task.id) }, d ? 'Đã xong' : 'Xong!'),
+        el('button', { class: 'del', title: 'Xoá nhiệm vụ', 'aria-label': 'Xoá nhiệm vụ',
+          onclick: () => deleteTask(task.id) }, '✕')
+      ));
+    });
+    $('dayCount').textContent = `${done}/${S.tasks.length}`;
+    $('dayBar').style.width = (S.tasks.length ? done / S.tasks.length * 100 : 0) + '%';
+  }
+
+  document.getElementById('addForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = document.getElementById('newTask');
+    const name = input.value.trim();
+    if (!name) return;
+    S.tasks.push({ id: 't' + Date.now(), name, reward: 5 });
+    input.value = '';
+    save(); renderAll();
+  });
+
+  // ---------- Khoá tập trung ----------
+  let selMin = 25;
+  $('focusChips').addEventListener('click', e => {
+    const b = e.target.closest('button[data-min]');
+    if (!b) return;
+    selMin = parseInt(b.dataset.min, 10);
+    $('focusChips').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+    $('rwCoins').textContent = Math.round(selMin / 5);
+  });
+
+  $('startFocus').onclick = () => {
+    if (S.focus) return;
+    S.focus = { end: Date.now() + selMin * 60000, total: selMin, strict: $('strict').checked, hurt: 0, fs: $('autoFs').checked };
+    save();
+    say(`Hồ đã khoá ${selMin} phút. Làm việc của bạn đi!`);
+    renderAll();
+    tickFocus();
+    holdScreen(true);
+    AU.sfx('start');
+    if ($('autoFs').checked) enterFs();
+    wakeIdle();
+  };
+
+  function cancelNow() {
+    if (!S.focus) return;
+    S.focus = null;
+    AU.sfx('error');
+    awayStart = 0; clearTimeout(fsTimer);
+    setClean(curClean() - 10);
+    save();
+    holdScreen(false);
+    exitFs();
+    document.title = BASE_TITLE;
+    say('Đã huỷ khoá sớm. Nước hơi đục hơn.');
+    renderAll();
+  }
+
+  // Nút huỷ trong màn hình tập trung: phải giữ 2 giây mới huỷ (tránh bấm nhầm)
+  (() => {
+    const btn = $('holdCancel'), fill = btn.querySelector('.fill');
+    let raf = 0, t0 = 0;
+    const HOLD = 2000;
+    const stop = () => { clearInterval(raf); raf = 0; fill.style.width = '0'; };
+    const step = () => {
+      const r = Math.min(1, (performance.now() - t0) / HOLD);
+      fill.style.width = (r * 100) + '%';
+      if (r >= 1) { stop(); cancelNow(); }
+    };
+    btn.addEventListener('pointerdown', e => { e.preventDefault(); stop(); t0 = performance.now(); raf = setInterval(step, 40); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
+    btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') say('Giữ chuột hoặc ngón tay 2 giây để huỷ.'); });
+  })();
+
+  $('cancelFocus').onclick = () => {
+    if (!S.focus) return;
+    if (!confirm('Huỷ sớm sẽ không nhận thưởng và nước bị đục thêm. Huỷ thật không?')) return;
+    cancelNow();
+  };
+
+  function tickFocus() {
+    if (!S.focus) return;
+    const left = S.focus.end - Date.now();
+    if (left <= 0) { finishFocus(); return; }
+    const m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60;
+    const txt = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    $('focusTime').textContent = txt;
+    $('hudTime').textContent = txt;
+    $('hudBar').style.width = (100 - left / (S.focus.total * 600)) + '%';
+    document.title = txt + ' · ' + BASE_TITLE;
+  }
+
+  function finishFocus() {
+    const mins = S.focus.total;
+    const reward = Math.round(mins / 5);
+    const lvBefore = plantLevel();
+    S.focus = null;
+    awayStart = 0; clearTimeout(fsTimer);
+    S.focusMin += mins;
+    S.coins += reward;
+    const cured = S.sick.length;
+    S.sick = [];
+    setClean(curClean() + 10);
+    const note = markActive();
+    holdScreen(false);
+    exitFs();
+    document.title = BASE_TITLE;
+    AU.sfx('finish');
+    burstSparkles(50);
+    floatText('+' + reward + ' xu');
+    save(); renderAll();
+    const lv = plantLevel();
+    const remain = Math.ceil(5 - (plantPoints() % 5));
+    const rows = [
+      ['Thời gian tập trung', `${mins} phút`],
+      ['Xu nhận được', `+${reward} xu`],
+      ['Nước hồ', `+10% sạch (đang ${Math.round(curClean())}%)`],
+      ['Cây thuỷ sinh', lv > lvBefore ? `Lên Lv ${lv}!` : (lv >= 5 ? 'Lv 5 (tối đa)' : `Lv ${lv}, còn ${remain} việc nữa lên cấp`)],
+      ['Chuỗi ngày', `${streakShown()} ngày`]
+    ];
+    if (cured) rows.push(['Cá khoẻ lại', `${cured} con`]);
+    const lines = rows.slice();
+    if (note) lines.push(note);
+    showModal('Hoàn thành phiên tập trung', lines, 'Tuyệt!');
+  }
+
+  function renderFocus() {
+    const running = !!S.focus;
+    $('focusSetup').classList.toggle('hidden', running);
+    $('focusRun').classList.toggle('hidden', !running);
+    stage.classList.toggle('focusing', running);
+    if (running) { if (cleanMode) setCleanMode(false); food = []; }
+    AU.setFocus(running);
+    syncSoundUI();
+    wakeIdle();
+    if (running) tickFocus();
+  }
+
+  // ---------- Thanh toán (Google Play Billing trên Android, StoreKit trên iOS) ----------
+  const isIOS = !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios');
+  const HIDE_SOON = isIOS;   // trên iOS: món chưa có trên App Store thì ẩn, không hiện "Sắp ra mắt"
+  // Cầu nối StoreKit: có cùng giao diện với plugin Billing của Android
+  function iosBilling(NP) {
+    const isGem = id => /^gem_/.test(id);
+    return {
+      getProducts: async ({ ids }) => {
+        const r = await NP.getProducts({ productIdentifiers: ids, productType: 'inapp' });
+        return { products: (r.products || []).map(p => ({ id: p.identifier, title: p.title, price: p.priceString })) };
+      },
+      purchase: async ({ id }) => {
+        const t = await NP.purchaseProduct({ productIdentifier: id, productType: 'inapp', isConsumable: isGem(id) });
+        return { id, state: 'purchased', token: isGem(id) ? String((t && t.transactionId) || ('ios-' + Date.now())) : undefined };
+      },
+      consume: async () => ({}),
+      restore: async () => {
+        try { await NP.restorePurchases(); } catch (e) { /* không có gì để khôi phục */ }
+        const r = await NP.getPurchases({ productType: 'inapp' });
+        return { owned: (r.purchases || []).map(p => p.productIdentifier).filter(id => !isGem(id)), gems: [] };
+      }
+    };
+  }
+  function billing() {
+    const P = window.Capacitor && window.Capacitor.Plugins;
+    if (P && P.Billing) return P.Billing;
+    if (isIOS && P && P.NativePurchases) return iosBilling(P.NativePurchases);
+    // Chỉ để thử giao diện trên máy dev: mở http://localhost:xxxx/index.html?iap=mock
+    if (location.hostname === 'localhost' && /[?&]iap=mock\b/.test(location.search)) {
+      const K = 'mock-iap';
+      const own = () => { try { return JSON.parse(localStorage.getItem(K)) || []; } catch (e) { return []; } };
+      const ids = allIapIds();
+      return {
+        getProducts: async () => ({ products: ids.map(id => ({ id, title: id, price: '$' + (1.99 + ids.indexOf(id)) + '.00' })) }),
+        purchase: async ({ id }) => {
+          if (!window.__mockPay) throw new Error('cancelled');
+          if (/^gem_/.test(id)) return { id, state: 'purchased', token: 'mock-' + Date.now() };
+          localStorage.setItem(K, JSON.stringify(own().concat(id))); return { id, state: 'purchased' };
+        },
+        consume: async () => ({}),
+        restore: async () => ({ owned: own(), gems: [] })
+      };
+    }
+    return null;
+  }
+  async function iapBuy(pid) {
+    const b = billing();
+    if (!b) { say('Cửa hàng chưa sẵn sàng.'); return 'error'; }
+    if (IAP.busy) return 'busy';
+    IAP.busy = true;
+    say('Đang mở cửa hàng...');
+    try {
+      const r = await b.purchase({ id: pid });
+      if (r && r.state === 'pending') { say('Thanh toán đang chờ xử lý. Món đồ sẽ mở khi hoàn tất.'); return 'pending'; }
+      return 'purchased';
+    } catch (e) {
+      const m = String((e && (e.message || e.code)) || e);
+      if (/already_owned/.test(m)) { await iapRestore(); return 'owned'; }
+      if (/cancel/i.test(m)) say('Đã huỷ thanh toán.');
+      else { AU.sfx('error'); say('Không thanh toán được. Thử lại sau nhé.'); }
+      return 'error';
+    } finally { IAP.busy = false; }
+  }
+  // Cấp lại những món đã mua (khi mở app, cài lại máy, hoặc thanh toán chờ xử lý vừa xong)
+  function grantOwned(ownedIds) {
+    let changed = false;
+    for (const pid of ownedIds) {
+      for (const id in IAP_IDS.tank) if (IAP_IDS.tank[id] === pid && !S.vipTanks.includes(id)) { S.vipTanks.push(id); changed = true; }
+      for (const id in IAP_IDS.fish) if (IAP_IDS.fish[id] === pid && !hasFish(id)) { (S.owned.length < MAX_FISH ? S.owned : S.stash).push(id); changed = true; }
+    }
+    if (changed) { syncFish(); save(); }
+    return changed;
+  }
+  async function iapRestore() {
+    const b = billing(); if (!b) return;
+    try {
+      const r = await b.restore();
+      if (grantOwned(r.owned || [])) { floatText('Đã khôi phục đồ đã mua!'); }
+      if ((r.gems || []).length) await settleGems(r.gems);
+    } catch (e) { /* bỏ qua */ }
+    renderAll();
+  }
+  async function iapInit() {
+    const b = billing(); if (!b) return;
+    try {
+      const ids = allIapIds();
+      const r = await b.getProducts({ ids });
+      (r.products || []).forEach(p => { IAP.prices[p.id] = p.price; });
+      if (!Object.keys(IAP.prices).length) return;   // chưa tạo sản phẩm trên Play Console: giữ "Sắp ra mắt"
+      VIP_ON = true;
+      if (b.addListener) b.addListener('purchasesUpdated', iapRestore);
+      await iapRestore();
+    } catch (e) { /* cửa hàng không dùng được: giữ "Sắp ra mắt" */ }
+    renderAll();
+  }
+
+  // ---------- Giao diện hồ ----------
+  let previewTank = null, previewTimer = 0;
+  const activeTank = () => previewTank || S.tank;
+  function chooseTank(id) {
+    previewTank = null; clearTimeout(previewTimer);
+    S.tank = id;
+    invalidateBg();
+    AU.sfx('pop');
+    burstSparkles(24);
+    save(); say(`Đã đổi sang hồ ${TANKS[id].name}.`); renderAll();
+  }
+  function buyTank(id, paid) {
+    const t = TANKS[id];
+    if (S.focus) { AU.sfx('error'); return say('Đang khoá, chưa mở được.'); }
+    if (!canBuyVip('tank', id)) return say('Hồ VIP sắp ra mắt.');
+    if (S.vipTanks.includes(id)) return;
+    if (!paid) return iapBuy(IAP_IDS.tank[id]).then(r => { if (r === 'purchased') buyTank(id, true); });
+    S.vipTanks.push(id);
+    AU.sfx('buy');
+    floatText('Hồ VIP mới!');
+    chooseTank(id);
+  }
+  function previewTankFor(id) {
+    previewTank = id; invalidateBg();
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(() => { previewTank = null; invalidateBg(); renderTanks(); say('Hết thời gian xem thử.'); }, 10000);
+    AU.sfx('whoosh');
+    say(`Đang xem thử hồ ${TANKS[id].name} trong 10 giây.`);
+    renderTanks();
+  }
+  function renderTanks() {
+    const box = $('tankList');
+    box.innerHTML = '';
+    box.append(el('div', { class: 'sec' }, el('span', null, 'Giao diện hồ'), el('small', null, HIDE_SOON && !canBuyVip('tank', 'nui') ? '3 miễn phí' : '3 miễn phí · 1 VIP')));
+    const grid = el('div', { class: 'tank-grid' });
+    Object.keys(TANKS).forEach(id => {
+      const t = TANKS[id];
+      if (HIDE_SOON && t.vip && !canBuyVip('tank', id) && !S.vipTanks.includes(id)) return;
+      const owned = !t.vip || S.vipTanks.includes(id);
+      const using = S.tank === id;
+      const thumb = el('div', { class: 'thumb' }, el('img', { src: 'assets/' + t.bg, alt: t.name, loading: 'lazy' }));
+      if (t.vip) thumb.append(el('div', { class: 'tag' }, icon('crown'), 'VIP'));
+      const acts = el('div', { class: 'acts' });
+      if (using) acts.append(el('button', { class: 'btn green sm', disabled: true }, 'Đang dùng'));
+      else if (owned) acts.append(el('button', { class: 'btn sm', onclick: () => chooseTank(id) }, 'Chọn hồ này'));
+      else {
+        acts.append(el('button', { class: 'btn ghost sm', onclick: () => previewTankFor(id) }, previewTank === id ? 'Đang xem thử' : 'Xem thử'));
+        acts.append(el('button', { class: 'btn gold sm', disabled: !canBuyVip('tank', id) || IAP.busy, onclick: () => buyTank(id) }, canBuyVip('tank', id) ? el('span', { class: 'price' }, icon('crown'), vipPrice('tank', id, t.priceText)) : el('span', null, 'Sắp ra mắt')));
+      }
+      grid.append(el('div', { class: 'tank' + (t.vip ? ' vip' : '') + (using ? ' using' : '') },
+        thumb,
+        el('div', { class: 'meta' },
+          el('div', null, el('div', { class: 'nm' }, t.name), el('div', { class: 'ds' }, t.desc)),
+          acts)));
+    });
+    box.append(grid);
+  }
+
+  // ---------- Tiền tệ: xu · kim cương ----------
+  const curIcon = cur => icon(cur === 'gem' ? 'gem' : 'coin');
+  const canPay = (cur, price) => (cur === 'gem' ? S.gems : S.coins) >= price;
+  const pay = (cur, price) => { if (cur === 'gem') S.gems -= price; else S.coins -= price; };
+  const noMoney = cur => cur === 'gem' ? (adsAvailable() ? 'Chưa đủ kim cương. Xem quảng cáo hoặc nạp thêm nhé.' : 'Chưa đủ kim cương. Nạp thêm nhé.') : 'Chưa đủ xu.';
+  const secTitle = (title, small) => el('div', { class: 'sec' }, el('span', null, title), el('small', null, small || ''));
+
+  // ---------- Cửa hàng cá ----------
+  function buyFish(id, paid) {
+    const t = FISH_TYPES[id];
+    if (S.focus) { AU.sfx('error'); return say('Đang khoá, chưa mua được.'); }
+    if (t.vip) {
+      if (!canBuyVip('fish', id)) return say('Cá VIP sắp ra mắt.');
+      if (hasFish(id)) return;
+      if (!paid) return iapBuy(IAP_IDS.fish[id]).then(r => { if (r === 'purchased') buyFish(id, true); });
+    } else {
+      if (t.cur === 'gem' && hasFish(id)) return;
+      if (!canPay(t.cur, t.price)) { AU.sfx('error'); return say(noMoney(t.cur)); }
+      pay(t.cur, t.price);
+    }
+    const full = S.owned.length >= MAX_FISH;
+    (full ? S.stash : S.owned).push(id);
+    AU.sfx('buy');
+    syncFish();
+    burstSparkles(24);
+    floatText(t.vip ? 'Cá VIP mới!' : 'Cá mới!');
+    save(); say(full ? `Hồ đã đầy nên ${t.name} được cất vào kho.` : `Đã thêm ${t.name} vào hồ.`); renderAll();
+  }
+
+  function fishItem(id) {
+    const t = FISH_TYPES[id];
+    const own = S.owned.filter(x => x === id).length + S.stash.filter(x => x === id).length;
+    let btn;
+    if (t.vip) {
+      btn = el('button', { class: 'btn gold sm', disabled: !canBuyVip('fish', id) || own > 0 || !!S.focus || IAP.busy, onclick: () => buyFish(id) },
+        own > 0 ? el('span', null, 'Đã mở') : !canBuyVip('fish', id) ? el('span', null, 'Sắp ra mắt') : el('span', { class: 'price' }, icon('crown'), vipPrice('fish', id, t.priceText)));
+    } else if (t.cur === 'gem') {
+      btn = el('button', { class: 'btn gem sm', disabled: own > 0 || !!S.focus, onclick: () => buyFish(id) },
+        own > 0 ? el('span', null, 'Đã mở') : el('span', { class: 'price' }, icon('gem'), String(t.price)));
+    } else {
+      btn = el('button', { class: 'btn sm', disabled: !!S.focus || S.coins < t.price, onclick: () => buyFish(id) },
+        el('span', { class: 'price' }, icon('coin'), String(t.price)));
+    }
+    const item = el('div', { class: 'item' + (t.vip ? ' vip' : '') },
+      el('div', { class: 'tag' }, ...(t.vip ? [icon('crown'), 'VIP'] : [t.rar])),
+      el('div', { class: 'art' }, el('img', { src: 'assets/ca/' + t.img + '.webp', alt: t.name, loading: 'lazy' })),
+      el('div', { class: 'nm' }, t.name.replace(' VIP', '')),
+      el('div', { class: 'hb' }, t.hab),
+      btn);
+    if (own > 0 && t.cur === 'coin') item.append(el('div', { class: 'own' }, '×' + own));
+    return item;
+  }
+
+  function renderShop() {
+    const box = $('shopList');
+    box.innerHTML = '';
+    [['Cá thường', 'Mua bằng xu', f => f.cur === 'coin'],
+     ['Cá hiếm', 'Mua bằng kim cương', f => f.cur === 'gem'],
+     ['Cá VIP', VIP_ON ? 'Mua một lần' : 'Sắp ra mắt', f => f.cur === 'iap']].forEach(([title, sub, test]) => {
+      const ids = Object.keys(FISH_TYPES).filter(id => test(FISH_TYPES[id]))
+        .filter(id => !(HIDE_SOON && FISH_TYPES[id].vip && !canBuyVip('fish', id) && !hasFish(id)));
+      if (!ids.length) return;
+      box.append(secTitle(title, sub));
+      const grid = el('div', { class: 'shop-grid' });
+      ids.forEach(id => grid.append(fishItem(id)));
+      box.append(grid);
+    });
+  }
+
+  // ---------- Kim cương: quảng cáo thưởng + gói mua ----------
+  const GEM = { adReward: 3, adMax: 5, adCooldown: 60, welcome: 30 };
+  const GEM_PACKS = [
+    { id: 'gem_50',  gems: 50,  name: 'Hạt' },
+    { id: 'gem_120', gems: 120, name: 'Viên' },
+    { id: 'gem_330', gems: 330, name: 'Chùm' },
+    { id: 'gem_900', gems: 900, name: 'Kho báu' }
+  ];
+  // Mã AdMob. Mặc định là MÃ THỬ của Google (hiện nhãn "Test Ad").
+  // Trước khi phát hành công khai: tạo tài khoản AdMob, dán mã khối quảng cáo thưởng thật vào rewardedId và đặt test: false
+  // (đồng thời đổi App ID trong android/app/src/main/res/values/strings.xml). Xem NGHIEN_CUU_KINH_TE.md mục 4.
+  const ADMOB = { test: false, rewardedId: 'ca-app-pub-1341731351914043/8492909434' };
+  const ADS = { ready: false, busy: false };
+  const admob = () => { const P = window.Capacitor && window.Capacitor.Plugins; return (P && P.AdMob) || null; };
+  const adsMock = () => location.hostname === 'localhost' && /[?&]ads=mock\b/.test(location.search);
+  const adsAvailable = () => !!admob() || adsMock();
+  const adsLeft = () => S.adDay === todayKey() ? Math.max(0, GEM.adMax - S.adN) : GEM.adMax;
+  const adsWait = () => Math.max(0, Math.ceil((S.adAt + GEM.adCooldown * 1000 - Date.now()) / 1000));
+
+  async function adsInit() {
+    const a = admob(); if (!a) return;
+    try {
+      await a.initialize({});
+      try {   // hộp thoại đồng ý của Google (UMP) cho người dùng ở Châu Âu và Anh
+        const info = await a.requestConsentInfo({});
+        if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') await a.showConsentForm();
+      } catch (e) { /* vẫn chạy, quảng cáo không cá nhân hoá */ }
+      ADS.ready = true;
+    } catch (e) { ADS.ready = false; }
+    renderAll();
+  }
+  // Chờ xem hết một quảng cáo thưởng. Trả về true nếu người dùng được thưởng.
+  function showRewardedAd(a) {
+    return new Promise((resolve, reject) => {
+      let done = false, got = false;
+      const subs = [];
+      let tm = 0;
+      const fin = (fn, v) => {
+        if (done) return; done = true; clearTimeout(tm);
+        subs.forEach(h => { try { h.remove(); } catch (e) { /* đã gỡ */ } });
+        fn(v);
+      };
+      tm = setTimeout(() => fin(reject, new Error('timeout')), 180000);
+      Promise.all([
+        a.addListener('onRewardedVideoAdReward', () => { got = true; setTimeout(() => fin(resolve, true), 30000); }),
+        a.addListener('onRewardedVideoAdDismissed', () => fin(resolve, got)),
+        a.addListener('onRewardedVideoAdFailedToShow', () => fin(reject, new Error('show'))),
+        a.addListener('onRewardedVideoAdFailedToLoad', () => fin(reject, new Error('load')))
+      ]).then(hs => {
+        subs.push(...hs);
+        if (done) { hs.forEach(h => { try { h.remove(); } catch (e) { /* ok */ } }); return null; }
+        return a.prepareRewardVideoAd({ adId: ADMOB.rewardedId, isTesting: ADMOB.test });
+      }).then(r => (r === null || done) ? null : a.showRewardVideoAd())
+        .catch(e => fin(reject, e));
+    });
+  }
+  async function watchAd() {
+    if (S.focus) { AU.sfx('error'); return say('Đang khoá, xong phiên rồi xem nhé.'); }
+    if (ADS.busy) return;
+    if (adsLeft() <= 0) { AU.sfx('error'); return say('Hôm nay hết lượt xem quảng cáo. Mai quay lại nhé.'); }
+    const wait = adsWait();
+    if (wait > 0) { AU.sfx('error'); return say(`Chờ ${wait} giây nữa nhé.`); }
+    ADS.busy = true; updateAdUI();
+    let got = false;
+    try {
+      if (adsMock()) { await new Promise(r => setTimeout(r, 1500)); got = true; }
+      else {
+        const a = admob();
+        if (!a) throw new Error('no_plugin');
+        if (!ADS.ready) await adsInit();
+        got = await showRewardedAd(a);
+      }
+    } catch (e) {
+      AU.sfx('error'); say('Chưa có quảng cáo lúc này. Thử lại sau ít phút nhé.');
+    } finally { ADS.busy = false; }
+    if (got) giveAdGems();
+    updateAdUI();
+  }
+  function giveAdGems() {
+    const day = todayKey();
+    if (S.adDay !== day) { S.adDay = day; S.adN = 0; }
+    S.adN++; S.adAt = Date.now(); S.gems += GEM.adReward;
+    AU.sfx('gift'); burstSparkles(20); floatText('+' + GEM.adReward + ' kim cương');
+    save(); renderAll();
+    say(`+${GEM.adReward} kim cương. Hôm nay còn ${adsLeft()} lượt.`);
+  }
+  function updateAdUI() {
+    const left = adsLeft(), wait = adsWait();
+    const off = !!S.focus || ADS.busy || left <= 0 || wait > 0;
+    document.querySelectorAll('.adbtn').forEach(b => { if (b.disabled !== off) b.disabled = off; });
+    const t = left <= 0 ? 'Hôm nay hết lượt xem quảng cáo.' : wait > 0 ? `Chờ ${wait} giây nữa.` : `Còn ${left} lượt hôm nay.`;
+    document.querySelectorAll('.adnote').forEach(n => { if (n.textContent !== t) n.textContent = t; });
+  }
+  async function buyGems(pack) {
+    if (S.focus) { AU.sfx('error'); return say('Đang khoá, chưa mua được.'); }
+    const b = billing();
+    if (!b || !canBuyGems(pack.id)) return say('Gói kim cương sắp ra mắt.');
+    if (IAP.busy) return;
+    IAP.busy = true;
+    say('Đang mở cửa hàng...');
+    try {
+      const r = await b.purchase({ id: pack.id });
+      if (r && r.state === 'pending') { say('Thanh toán đang chờ xử lý. Kim cương sẽ vào khi hoàn tất.'); return; }
+      await settleGems([{ id: pack.id, token: r && r.token }]);
+    } catch (e) {
+      const m = String((e && (e.message || e.code)) || e);
+      if (/already_owned/.test(m)) await iapRestore();
+      else if (/cancel/i.test(m)) say('Đã huỷ thanh toán.');
+      else { AU.sfx('error'); say('Không thanh toán được. Thử lại sau nhé.'); }
+    } finally { IAP.busy = false; renderAll(); }
+  }
+  // Cộng kim cương cho gói đã trả tiền rồi báo Google "đã dùng" để mua lại được. Mỗi mã giao dịch chỉ cộng một lần.
+  async function settleGems(list) {
+    const b = billing(); let total = 0;
+    for (const g of list) {
+      const pack = GEM_PACKS.find(p => p.id === g.id);
+      if (!pack || !g.token) continue;
+      if (!S.gemTokens.includes(g.token)) {
+        S.gems += pack.gems; total += pack.gems;
+        S.gemTokens.push(g.token); if (S.gemTokens.length > 40) S.gemTokens.shift();
+        save();
+      }
+      try { await b.consume({ token: g.token }); } catch (e) { /* lần mở app sau sẽ thử lại, không cộng lần hai nhờ gemTokens */ }
+    }
+    if (total) { AU.sfx('gift'); burstSparkles(40); floatText('+' + total + ' kim cương'); say(`Đã nhận ${total} kim cương. Cảm ơn bạn!`); renderAll(); }
+  }
+  let welcomeQueued = false;
+  function maybeWelcomeGems() {
+    if (S.focus || welcomeQueued || S.welcomeGems) return;
+    welcomeQueued = true;
+    showModal('Quà mới: kim cương!',
+      [`Tặng bạn ${GEM.welcome} kim cương và Hồ cát trống miễn phí để tự trang trí.`,
+       'Vào Cửa hàng, mục Trang trí để chọn đồ. Có đồ trả bằng xu, có đồ trả bằng kim cương.'], 'Nhận quà', () => {
+        S.gems += GEM.welcome; S.welcomeGems = true; welcomeQueued = false;
+        AU.sfx('gift'); burstSparkles(30); save(); renderAll();
+      });
+  }
+
+  function gemCard() {
+    const card = el('div', { class: 'card gemcard' });
+    card.append(el('div', { class: 'gtop' }, el('span', null, 'Kim cương'), el('span', { class: 'bal' }, icon('gem'), String(S.gems))));
+    if (adsAvailable()) {
+      card.append(el('button', { class: 'btn gem block adbtn', onclick: watchAd }, icon('gem'), '+' + GEM.adReward, ' ', el('span', null, 'Xem quảng cáo nhận kim cương')));
+      card.append(el('p', { class: 'muted note adnote' }, ''));
+    }
+    card.append(el('p', { class: 'muted note' }, 'Cần nhiều hơn? Mua gói kim cương.'));
+    const packs = el('div', { class: 'packs' });
+    GEM_PACKS.forEach(p => {
+      const ok = canBuyGems(p.id);
+      if (HIDE_SOON && !ok) return;
+      packs.append(el('div', { class: 'pack' },
+        el('div', { class: 'pg' }, icon('gem'), String(p.gems)),
+        el('div', { class: 'pn' }, p.name),
+        el('button', { class: 'btn gold sm', disabled: !ok || IAP.busy || !!S.focus, onclick: () => buyGems(p) },
+          ok ? el('span', { class: 'price' }, IAP.prices[p.id]) : el('span', null, 'Sắp ra mắt'))));
+    });
+    card.append(packs);
+    setTimeout(updateAdUI, 0);
+    return card;
+  }
+
+  // ---------- Tab Kim cương ----------
+  function renderGems() {
+    const box = $('gemList');
+    box.innerHTML = '';
+    box.append(gemCard());
+    box.append(el('p', { class: 'muted note' }, adsAvailable() ? 'Kim cương mua cá hiếm và đồ trang trí cao cấp. Xem quảng cáo hoặc mua gói đều được, không bắt buộc.' : 'Kim cương mua cá hiếm và đồ trang trí cao cấp. Mua gói là tùy bạn, không bắt buộc.'));
+  }
+
+  // ---------- Kho: cá và đồ không dùng ----------
+  const hasFish = id => S.owned.includes(id) || S.stash.includes(id);
+  function removeFishAt(i) {
+    S.owned.splice(i, 1);
+    S.sick = S.sick.filter(j => j !== i).map(j => j > i ? j - 1 : j);
+    fish.splice(i, 1); fish.forEach((f, k) => { f.idx = k; });
+  }
+  function fishToStash(id) {
+    if (S.focus) { AU.sfx('error'); return say('Đang khoá, chưa đổi được.'); }
+    const i = S.owned.lastIndexOf(id);
+    if (i < 0) return;
+    if (S.owned.length <= 1) { AU.sfx('error'); return say('Hồ cần ít nhất 1 con cá.'); }
+    removeFishAt(i); S.stash.push(id);
+    AU.sfx('whoosh'); save(); renderAll(); say(`Đã cất ${FISH_TYPES[id].name} vào kho.`);
+  }
+  function fishToTank(id) {
+    if (S.focus) { AU.sfx('error'); return say('Đang khoá, chưa đổi được.'); }
+    const i = S.stash.indexOf(id);
+    if (i < 0) return;
+    if (S.owned.length >= MAX_FISH) { AU.sfx('error'); return say(`Hồ đã đầy (tối đa ${MAX_FISH} con). Cất bớt cá vào kho trước.`); }
+    S.stash.splice(i, 1); S.owned.push(id); syncFish();
+    AU.sfx('pop'); burstSparkles(14); save(); renderAll(); say(`Đã thả ${FISH_TYPES[id].name} vào hồ.`);
+  }
+  function stashRow(img, name, sub, btns) {
+    return el('div', { class: 'stash-row' }, el('img', { src: img, alt: name, loading: 'lazy' }),
+      el('div', { class: 'nm' }, name, el('small', null, sub)), ...btns);
+  }
+  function renderStash() {
+    const box = $('stashList');
+    box.innerHTML = '';
+    const count = ids => ids.reduce((m, id) => (m[id] = (m[id] || 0) + 1, m), {});
+    const inTank = count(S.owned), inStash = count(S.stash);
+    box.append(secTitle('Cá trong kho', String(S.stash.length)));
+    if (!S.stash.length) box.append(el('p', { class: 'muted note' }, 'Kho trống. Cá cất vào kho không bơi trong hồ và không cần ăn.'));
+    Object.keys(inStash).forEach(id => {
+      const t = FISH_TYPES[id];
+      box.append(stashRow('assets/ca/' + t.img + '.webp', t.name.replace(' VIP', ''), '×' + inStash[id],
+        [el('button', { class: 'btn green sm', disabled: !!S.focus, onclick: () => fishToTank(id) }, 'Thả vào hồ')]));
+    });
+    box.append(secTitle('Cá đang trong hồ', `${S.owned.length}/${MAX_FISH}`));
+    Object.keys(inTank).forEach(id => {
+      const t = FISH_TYPES[id];
+      box.append(stashRow('assets/ca/' + t.img + '.webp', t.name.replace(' VIP', ''), '×' + inTank[id],
+        [el('button', { class: 'btn ghost sm', disabled: !!S.focus || S.owned.length <= 1, onclick: () => fishToStash(id) }, 'Cất vào kho')]));
+    });
+    box.append(secTitle('Đồ trang trí đã mua', `${S.decor.length}/${MAX_DECOR} trong hồ`));
+    if (!S.decorOwned.length) box.append(el('p', { class: 'muted note' }, 'Chưa có đồ nào. Vào Cửa hàng, mục Trang trí để mua.'));
+    S.decorOwned.forEach(id => {
+      const d = DECOR[id], n = S.decor.filter(p => p.id === id).length;
+      box.append(stashRow('assets/decor/' + id + '.webp', d.name, n ? `${n} trong hồ` : 'Đang trong kho',
+        [el('button', { class: 'btn green sm', disabled: !!S.focus, onclick: () => placeDecor(id) }, 'Đặt vào hồ')]));
+    });
+    box.append(el('p', { class: 'muted note' }, 'Món trang trí mua một lần dùng lại nhiều lần. Chạm món trong hồ rồi bấm "Cất vào kho" để gỡ ra.'));
+  }
+
+  // ---------- Trang trí hồ cát trống ----------
+  let selDecor = null, dragD = null, dragOff = { x: 0, y: 0 };
+  const decorImg = id => IMG['decor_' + id];
+  function decorBox(p) {
+    const d = DECOR[p.id], img = decorImg(p.id);
+    const w = d.w * (p.s || 1), h = ready(img) ? w * img.naturalHeight / img.naturalWidth : w * 0.8;
+    return { x0: p.x - w / 2, x1: p.x + w / 2, y0: p.y - h, y1: p.y, w, h };
+  }
+  function hitDecor(x, y) {
+    for (let i = S.decor.length - 1; i >= 0; i--) {
+      const b = decorBox(S.decor[i]);
+      if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1) return S.decor[i];
+    }
+    return null;
+  }
+  function buyDecor(id) {
+    const d = DECOR[id];
+    if (S.focus) { AU.sfx('error'); return say('Đang khoá, chưa mua được.'); }
+    if (S.decorOwned.includes(id)) return placeDecor(id);
+    if (!canPay(d.cur, d.price)) { AU.sfx('error'); return say(noMoney(d.cur)); }
+    pay(d.cur, d.price);
+    S.decorOwned.push(id);
+    AU.sfx('buy');
+    save();
+    placeDecor(id, true);
+  }
+  function placeDecor(id, justBought) {
+    const d = DECOR[id];
+    if (S.focus) { AU.sfx('error'); return say('Đang khoá, chưa đặt được.'); }
+    if (S.decor.length >= MAX_DECOR) { AU.sfx('error'); renderAll(); return say(`Hồ đã đủ ${MAX_DECOR} món trang trí.`); }
+    if (S.tank !== 'trong' || previewTank) chooseTank('trong');
+    const x = clamp(W / 2 + (Math.random() - 0.5) * 300, Math.max(view.x0, 0) + d.w / 2 + 8, Math.min(view.x1, W) - d.w / 2 - 8);
+    const y = clamp(view.y1 - 78, 420, 560);
+    const p = { uid: Date.now().toString(36) + Math.floor(Math.random() * 1e5).toString(36), id, x, y, flip: false, layer: d.layer, s: 1 };
+    S.decor.push(p);
+    selDecor = p.uid;
+    AU.sfx('pop');
+    burstSparkles(10);
+    save(); renderAll();
+    say(justBought ? `Đã mua ${d.name}. Kéo để đặt vào chỗ bạn thích.` : `Đã đặt ${d.name}. Kéo để di chuyển.`);
+  }
+  function syncDecorUI() {
+    const sel = S.decor.find(p => p.uid === selDecor);
+    if (!sel) selDecor = null;
+    const can = S.tank === 'trong' && !previewTank && !S.focus;
+    stage.classList.toggle('deco-edit', can);
+    stage.classList.toggle('deco-sel', can && !!sel);
+    if (can && sel) setT($('dLayer'), sel.layer === 'back' ? 'Lên trước cá' : 'Ra sau cá');
+  }
+  function initDecor() {
+    const pts = new Map();   // các ngón đang chạm, để chụm hai ngón phóng to/thu nhỏ
+    let pinch = null;
+    const sel = () => S.decor.find(p => p.uid === selDecor);
+    const setScale = (p, v) => { p.s = clamp(v, 0.35, 2.6); };
+    cv.addEventListener('pointerdown', e => {
+      if (cleanMode || S.focus || S.tank !== 'trong' || previewTank) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const cur = sel();
+      if (pts.size === 2 && cur) {
+        const [a, b] = [...pts.values()];
+        pinch = { p: cur, d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, s0: cur.s || 1 };
+        dragD = null; e.preventDefault(); return;
+      }
+      const p = ptrWorld(e), hit = hitDecor(p.x, p.y);
+      if (hit) {
+        selDecor = hit.uid; dragD = hit; dragOff = { x: hit.x - p.x, y: hit.y - p.y };
+        try { cv.setPointerCapture(e.pointerId); } catch (err) { /* không bắt buộc */ }
+        e.preventDefault(); syncDecorUI();
+      } else if (selDecor) { selDecor = null; syncDecorUI(); }
+    });
+    cv.addEventListener('pointermove', e => {
+      if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && pts.size >= 2) {
+        const [a, b] = [...pts.values()];
+        setScale(pinch.p, pinch.s0 * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d0);
+        return;
+      }
+      if (!dragD) return;
+      const p = ptrWorld(e);
+      dragD.x = clamp(p.x + dragOff.x, Math.max(view.x0, 0) + 10, Math.min(view.x1, W) - 10);
+      dragD.y = clamp(p.y + dragOff.y, Math.max(view.y0 + 140, 330), Math.min(view.y1 - 4, 592));
+    });
+    const endDrag = e => {
+      if (e && e.pointerId !== undefined) pts.delete(e.pointerId);
+      if (pinch && pts.size < 2) { pinch = null; save(); }
+      if (dragD) { dragD = null; save(); }
+    };
+    ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, endDrag));
+    cv.addEventListener('wheel', e => {   // máy tính: lăn chuột để phóng to/thu nhỏ món đang chọn
+      const p = sel(); if (!p || S.focus) return;
+      e.preventDefault();
+      setScale(p, (p.s || 1) * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); save();
+    }, { passive: false });
+    const step = f => { const p = sel(); if (p) { setScale(p, (p.s || 1) * f); AU.sfx('pop'); save(); } };
+    $('dBig').onclick = () => step(1.15);
+    $('dSmall').onclick = () => step(1 / 1.15);
+    $('dFlip').onclick = () => { const p = sel(); if (p) { p.flip = !p.flip; AU.sfx('pop'); save(); } };
+    $('dLayer').onclick = () => { const p = sel(); if (p) { p.layer = p.layer === 'back' ? 'front' : 'back'; AU.sfx('pop'); save(); syncDecorUI(); } };
+    $('dDel').onclick = () => { const p = sel(); if (p) { S.decor = S.decor.filter(x => x !== p); selDecor = null; AU.sfx('whoosh'); save(); renderAll(); say('Đã cất vào kho. Mở tab Kho để đặt lại.'); } };
+    $('dDone').onclick = () => { selDecor = null; syncDecorUI(); };
+  }
+  function drawDecor(layer) {
+    if (activeTank() !== 'trong' || !S.decor.length) return;
+    for (const p of S.decor) {
+      if (p.layer !== layer) continue;
+      const img = decorImg(p.id);
+      if (!ready(img)) continue;
+      const w = DECOR[p.id].w * (p.s || 1), h = w * img.naturalHeight / img.naturalWidth;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.fillStyle = 'rgba(0,18,24,0.22)';          // bóng mờ trên cát
+      ctx.beginPath(); ctx.ellipse(0, -2, w * 0.44, Math.max(5, h * 0.07), 0, 0, Math.PI * 2); ctx.fill();
+      if (p.flip) ctx.scale(-1, 1);
+      ctx.drawImage(img, -w / 2, -h, w, h);
+      ctx.restore();
+    }
+  }
+  function drawDecorSelection() {
+    if (!selDecor || activeTank() !== 'trong') return;
+    const p = S.decor.find(q => q.uid === selDecor); if (!p) return;
+    const b = decorBox(p);
+    ctx.save();
+    ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(127,228,255,0.95)';
+    ctx.strokeRect(b.x0 - 4, b.y0 - 4, b.w + 8, b.h + 8);
+    ctx.restore();
+  }
+  function decorItem(id) {
+    const d = DECOR[id], owned = S.decorOwned.includes(id), n = S.decor.filter(p => p.id === id).length;
+    const btn = owned
+      ? el('button', { class: 'btn green sm', disabled: !!S.focus, onclick: () => placeDecor(id) }, el('span', null, 'Đặt vào hồ'))
+      : el('button', { class: 'btn' + (d.cur === 'gem' ? ' gem' : '') + ' sm', disabled: !!S.focus, onclick: () => buyDecor(id) },
+          el('span', { class: 'price' }, curIcon(d.cur), String(d.price)));
+    const item = el('div', { class: 'item' },
+      el('div', { class: 'art' }, el('img', { src: 'assets/decor/' + id + '.webp', alt: d.name, loading: 'lazy' })),
+      el('div', { class: 'nm' }, d.name),
+      el('div', { class: 'hb' }, d.hab),
+      btn);
+    if (n) item.append(el('div', { class: 'own cnt' }, '×' + n));
+    return item;
+  }
+  function renderDecor() {
+    const box = $('decorList');
+    box.innerHTML = '';
+    box.append(secTitle('Đồ trang trí', `${S.decor.length}/${MAX_DECOR}`));
+    if (S.tank !== 'trong') box.append(el('p', { class: 'muted note' }, 'Đặt đồ sẽ chuyển sang Hồ cát trống.'));
+    [['Mua bằng xu', 'coin'], ['Mua bằng kim cương', 'gem']].forEach(([title, cur]) => {
+      box.append(secTitle(title));
+      const grid = el('div', { class: 'shop-grid' });
+      Object.keys(DECOR).filter(id => DECOR[id].cur === cur).forEach(id => grid.append(decorItem(id)));
+      box.append(grid);
+    });
+    syncDecorUI();
+  }
+
+  // ---------- Trạng thái ----------
+  let lastCoins = null;
+  function setMeter(id, text, pct, low, extra) {
+    const m = $(id);
+    const v = m.querySelector('.v');
+    v.textContent = text;
+    if (extra) v.append(' ', el('small', { class: 'm-warn' }, extra));
+    const bar = m.querySelector('.bar');
+    bar.querySelector('i').style.width = clamp(pct, 0, 100) + '%';
+    bar.classList.toggle('low', !!low);
+  }
+  function setT(el, v) { v = String(v); if (el.textContent !== v) el.textContent = v; }
+  function renderStatus() {
+    setT($('coins'), S.coins); setT($('coins2'), S.coins);
+    setT($('gems'), S.gems); setT($('gems2'), S.gems);
+    if (lastCoins !== null && lastCoins !== S.coins) {
+      const p = $('coins').parentElement;
+      p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump');
+    }
+    lastCoins = S.coins;
+    const n = streakShown();
+    setT($('streakTxt'), n);
+    $('streakBox').classList.toggle('off', n === 0);
+    { const tt = `Chuỗi ngày hoạt động. Còn ${S.streak.week === weekStart(dayNum(todayKey())) ? S.streak.freezes : 2} lượt đóng băng tuần này.`; if ($('streakBox').title !== tt && $('streakBox').getAttribute('data-t') !== tt) { $('streakBox').title = tt; $('streakBox').setAttribute('data-t', tt); } }
+    const water = Math.round(curClean());
+    const lv = plantLevel();
+    setMeter('mWater', water + '%', water, water < 30);
+    const fed = Math.round(curFed());
+    setMeter('mFood', fed + '%', fed, fed < 25);
+    setMeter('mPlant', 'Lv ' + lv, lv >= 5 ? 100 : (plantPoints() % 5) / 5 * 100, false);
+    setMeter('mFish', `${S.owned.length}/${MAX_FISH}`, S.owned.length / MAX_FISH * 100, false,
+      S.sick.length ? `${S.sick.length} ốm` : '');
+    const sick = S.sick.length ? ` · ${S.sick.length} cá đang ốm` : '';
+    setT($('status'), (S.focus ? 'Đang khoá · ' : '') + `Nước ${water}% trong · No ${fed}% · Cây Lv ${lv} · Cá ${S.owned.length} con${sick}`);
+  }
+
+  function renderAll() {
+    renderTasks(); renderFocus(); renderShop(); renderGems(); renderStash(); renderDecor(); renderTanks(); renderStatus();
+  }
+
+  // Tab
+  document.querySelectorAll('.tabs button').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x === b));
+      ['tasks', 'focus', 'tanks', 'shop', 'stash'].forEach(n =>
+        document.getElementById('tab-' + n).classList.toggle('hidden', n !== b.dataset.tab));
+    };
+  });
+
+  // Cửa hàng: Cá | Trang trí | Kim cương
+  function showShopSub(sub) {
+    document.querySelectorAll('#shopSeg button').forEach(x => x.classList.toggle('active', x.dataset.sub === sub));
+    ['fish', 'decor', 'gems'].forEach(n => document.getElementById('sub-' + n).classList.toggle('hidden', n !== sub));
+    const sec = document.getElementById('tab-shop'); if (sec) sec.scrollTop = 0;
+  }
+  document.querySelectorAll('#shopSeg button').forEach(b => { b.onclick = () => showShopSub(b.dataset.sub); });
+  function openShop(sub) {
+    const tb = document.querySelector('.tabs button[data-tab="shop"]'); if (tb) tb.click();
+    showShopSub(sub);
+  }
+
+  // ---------- Vẽ hồ ----------
+  const cv = document.getElementById('tank');
+  const ctx = cv.getContext('2d');
+  ctx.imageSmoothingQuality = 'medium';
+  let fish = [], bubbles = [], time = 0, lastT = performance.now();
+
+  // Hồ luôn vẽ trong "thế giới" 800x600, rồi phóng để lấp đầy khung:
+  //  - ngang / vuông: phủ kín (cắt bớt phần thừa, giữ mặt nước)
+  //  - dọc + toàn màn hình: vừa khít, không cắt hồ
+  let view = { x0: 0, x1: W, y0: 0, y1: H }, scaleK = 1, ox = 0, oy = 0, dpr = 1, letterbox = false;
+  let bgSmall = null, bgSmallId = '';   // bản thu nhỏ của nền, phóng to ra thành phông mờ khi có viền
+  function invalidateBg() { bgSmall = null; }
+  function resizeCanvas() {
+    const r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = r.width, ch = r.height;
+    const nw = Math.round(cw * dpr), nh = Math.round(ch * dpr);
+    if (cv.width !== nw || cv.height !== nh) { cv.width = nw; cv.height = nh; }
+    const contain = cw / ch < 0.9 && isFs();
+    letterbox = contain;
+    scaleK = contain ? Math.min(cw / W, ch / H) : Math.max(cw / W, ch / H);
+    ox = (cw - W * scaleK) / 2;
+    oy = contain ? (ch - H * scaleK) / 2 : (ch - H * scaleK) * 0.15;
+    view = { x0: Math.max(0, -ox / scaleK), x1: Math.min(W, (cw - ox) / scaleK),
+             y0: Math.max(0, -oy / scaleK), y1: Math.min(H, (ch - oy) / scaleK) };
+    ctx.imageSmoothingQuality = 'medium';
+    scaledCache.clear(); spriteCache.clear();
+  }
+  // Ảnh nền/cây/kính thu sẵn đúng cỡ màn hình một lần rồi vẽ 1:1, đỡ phải co ảnh lớn mỗi khung hình
+  const scaledCache = new Map(), spriteCache = new Map();
+  function scaled(img) {
+    const tw = Math.max(1, Math.round(W * dpr * scaleK)), th = Math.max(1, Math.round(H * dpr * scaleK));
+    let e = scaledCache.get(img);
+    if (!e || e.cv.width !== tw || e.cv.height !== th) {
+      const c = document.createElement('canvas'); c.width = tw; c.height = th;
+      const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+      g.drawImage(img, 0, 0, tw, th);
+      e = { cv: c }; scaledCache.set(img, e);
+    }
+    return e.cv;
+  }
+  // Cá vẽ sẵn (kèm bóng đổ, bản ốm) thành một ảnh nhỏ; bóng mờ chỉ tính một lần
+  function fishSprite(id, sick, img, w, h) {
+    const pxk = dpr * scaleK, pad = 14;
+    const key = id + (sick ? '!' : '');
+    let e = spriteCache.get(key);
+    if (e) return e;
+    const cw = Math.ceil((w + pad * 2) * pxk), ch = Math.ceil((h + pad * 2) * pxk);
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    g.shadowColor = 'rgba(0,20,10,0.45)'; g.shadowBlur = 8 * pxk; g.shadowOffsetY = 4 * pxk;
+    if (sick) g.filter = 'grayscale(0.8) brightness(0.8)';
+    g.drawImage(img, pad * pxk, pad * pxk, w * pxk, h * pxk);
+    e = { cv: c, pad };
+    spriteCache.set(key, e);
+    return e;
+  }
+  // vùng cá được bơi (trong phần nhìn thấy)
+  function swimBounds() {
+    let x0 = Math.max(view.x0 + 70, 60), x1 = Math.min(view.x1 - 70, W - 60);
+    let y0 = Math.max(view.y0 + 80, 90), y1 = Math.min(view.y1 - 110, H - 130);
+    if (x1 - x0 < 80) { const m = (x0 + x1) / 2; x0 = m - 40; x1 = m + 40; }
+    if (y1 - y0 < 40) { const m = (y0 + y1) / 2; y0 = m - 20; y1 = m + 20; }
+    return { x0, x1, y0, y1 };
+  }
+  new ResizeObserver(resizeCanvas).observe(cv);
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 200));
+
+  function syncFish() {
+    while (fish.length < S.owned.length) {
+      const id = S.owned[fish.length];
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const b = swimBounds();
+      fish.push({
+        id, idx: fish.length,
+        x: b.x0 + Math.random() * (b.x1 - b.x0),
+        baseY: b.y0 + Math.random() * (b.y1 - b.y0),
+        dir, face: dir,
+        sp: 22 + Math.random() * 28,
+        phase: Math.random() * 10
+      });
+    }
+  }
+
+  // ---------- Cho ăn & dọn hồ ----------
+  let food = [], waste = [], cleanMode = false, ptr = null, lastHint = 0;
+  function feedNow() {
+    if (S.focus) return;
+    if (cleanMode) setCleanMode(false);
+    if (!S.owned.length) return say('Chưa có cá nào để cho ăn.');
+    if (curFed() > 90 || food.length > 4) { AU.sfx('error'); return say('Cá đang no rồi, cho ăn nhiều sẽ làm bẩn nước.'); }
+    const b = swimBounds();
+    const cx = b.x0 + Math.random() * (b.x1 - b.x0);
+    for (let i = 0; i < 8; i++) {
+      food.push({ x: clamp(cx + (Math.random() - 0.5) * 90, view.x0 + 20, view.x1 - 20), y: Math.max(view.y0, 0) + 14 + Math.random() * 16,
+        vy: 22 + Math.random() * 14, ph: Math.random() * 6, r: 2.2 + Math.random() * 1.4 });
+    }
+    AU.sfx('whoosh');
+    say('Đã rắc thức ăn. Chờ cá bơi lại ăn nhé.');
+    if (S.feedDay !== todayKey()) { S.feedDay = todayKey(); S.feedN = 0; }
+    if (S.feedN < 3) { S.feedN++; S.coins += 2; floatText('+2 xu'); }
+    save(); renderStatus();
+  }
+  function wasteTarget() { const c = curClean(); return c >= 93 ? 0 : Math.min(14, Math.ceil((100 - c) / 7)); }
+  function syncWaste() {
+    const t = wasteTarget();
+    while (waste.length > t) waste.pop();
+    while (waste.length < t) {
+      const x0 = Math.max(view.x0 + 40, 40), x1 = Math.min(view.x1 - 40, W - 40);
+      waste.push({ x: x0 + Math.random() * Math.max(10, x1 - x0), y: H * (0.74 + Math.random() * 0.15), r: 9 + Math.random() * 9, rot: Math.random() * 6 });
+    }
+  }
+  function setCleanMode(on) {
+    if (on && S.focus) return;
+    if (on) { syncWaste(); if (!waste.length) { AU.sfx('error'); return say('Hồ đang sạch bóng, chưa cần dọn.'); } }
+    cleanMode = on;
+    stage.classList.toggle('cleaning', on);
+    $('cleanBtn').classList.toggle('on', on);
+    if (!on) ptr = null;
+    if (on) say('Kéo ngón tay qua các vết bẩn dưới đáy hồ để dọn.');
+  }
+  function wipe(wx, wy) {
+    let n = 0;
+    for (let i = waste.length - 1; i >= 0; i--) {
+      const w = waste[i];
+      if (Math.hypot(w.x - wx, w.y - wy) < w.r + 30) { waste.splice(i, 1); n++; }
+    }
+    if (!n) return;
+    setClean(curClean() + 7 * n);
+    S.coins += n;
+    AU.sfx('pop');
+    burstSparkles(4 * n);
+    if (!waste.length) { floatText('Hồ sạch bóng!'); AU.sfx('buy'); setCleanMode(false); }
+    save(); renderStatus();
+  }
+  function ptrWorld(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left - ox) / scaleK, y: (e.clientY - r.top - oy) / scaleK };
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (!cleanMode) return;
+    cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+    ptr = ptrWorld(e); wipe(ptr.x, ptr.y);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!cleanMode || !ptr) return;
+    ptr = ptrWorld(e); wipe(ptr.x, ptr.y);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => cv.addEventListener(ev, () => { ptr = null; }));
+  $('feedBtn').addEventListener('click', feedNow);
+  $('cleanBtn').addEventListener('click', () => setCleanMode(!cleanMode));
+
+  // Hạt lấp lánh khi nhận thưởng
+  let fx = [];
+  function burstSparkles(n) {
+    for (let i = 0; i < n; i++) {
+      fx.push({ x: view.x0 + 40 + Math.random() * (view.x1 - view.x0 - 80), y: view.y0 + (view.y1 - view.y0) * (0.45 + Math.random() * 0.4),
+        vy: -(25 + Math.random() * 45), life: 1.2 + Math.random() * 0.9, age: 0, r: 1.5 + Math.random() * 2.5 });
+    }
+  }
+
+  function drawFish(f) {
+    const t = FISH_TYPES[f.id], img = IMG[f.id];
+    if (!ready(img)) return;
+    const sick = S.sick.includes(f.idx);
+    const w = t.w, h = w * img.naturalHeight / img.naturalWidth;
+    const clean = curClean();
+    const swim = Math.sin(time * 6 + f.phase);
+    ctx.save();
+    ctx.translate(f.x, f.baseY + Math.sin(time * 0.8 + f.phase) * 10);
+    // quay đầu mượt: face đi từ -1 đến 1
+    ctx.rotate(swim * 0.04 * f.dir);
+    ctx.scale(f.face * (1 + swim * 0.02), 1);
+    // nước đục: cá mờ dần
+    ctx.globalAlpha = clean < 30 ? 0.55 : 0.8 + 0.2 * (clean / 100);
+    if (sick) ctx.globalAlpha *= 0.8;
+    const sp = fishSprite(f.id, sick, img, w, h);
+    ctx.drawImage(sp.cv, -w / 2 - sp.pad, -h / 2 - sp.pad, w + sp.pad * 2, h + sp.pad * 2);
+    ctx.restore();
+    // cá VIP: lấp lánh nhẹ
+    if (t.vip && !sick) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const a = 0.12 + 0.1 * Math.sin(time * 3 + f.phase);
+      const g = ctx.createRadialGradient(f.x, f.baseY, 0, f.x, f.baseY, w * 0.7);
+      g.addColorStop(0, `rgba(255,220,120,${a})`);
+      g.addColorStop(1, 'rgba(255,220,120,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(f.x - w, f.baseY - w, w * 2, w * 2);
+      ctx.restore();
+    }
+  }
+
+  function update(dt) {
+    const b = swimBounds();
+    // thức ăn chìm dần; không ai ăn kịp thì rơi xuống đáy làm bẩn nước
+    for (const fd of food) { fd.y += fd.vy * dt; fd.x += Math.sin(time * 1.5 + fd.ph) * 6 * dt; }
+    const floor = H * 0.88;
+    const before = food.length;
+    food = food.filter(fd => fd.y < floor);
+    if (food.length < before) { setClean(curClean() - 1.5 * (before - food.length)); }
+    const hungry = curFed() < 25;
+    for (const f of fish) {
+      let tgt = null, bd = 1e9;
+      for (const fd of food) { const d = Math.hypot(fd.x - f.x, fd.y - f.baseY); if (d < bd) { bd = d; tgt = fd; } }
+      if (tgt) {
+        f.dir = tgt.x >= f.x ? 1 : -1;
+        f.x += f.dir * Math.min(90, Math.abs(tgt.x - f.x) * 3 + 20) * dt;
+        f.baseY += (tgt.y - f.baseY) * Math.min(1, dt * 2.5);
+        if (bd < 26) {
+          food.splice(food.indexOf(tgt), 1);
+          setFed(curFed() + 3.5);
+          AU.sfx('pop');
+          save();
+        }
+        f.face += (f.dir - f.face) * Math.min(1, dt * 6);
+        continue;
+      }
+      f.x += f.dir * f.sp * (S.sick.includes(f.idx) ? 0.4 : hungry ? 0.65 : 1) * dt;
+      if (f.x > b.x1) f.dir = -1;
+      if (f.x < b.x0) f.dir = 1;
+      f.baseY += (clamp(f.baseY, b.y0, b.y1) - f.baseY) * Math.min(1, dt * 2);
+      f.face += (f.dir - f.face) * Math.min(1, dt * 6);
+    }
+    if (!cleanMode) { waste._t = (waste._t || 0) + dt; if (waste._t > 1) { waste._t = 0; syncWaste(); } }
+    if (Math.random() < dt * 2) {
+      bubbles.push({ x: view.x0 + 20 + Math.random() * (view.x1 - view.x0 - 40), y: Math.min(view.y1 - 8, H * 0.92), r: 1.5 + Math.random() * 3.5, v: 30 + Math.random() * 30, ph: Math.random() * 6 });
+    }
+    for (const p of fx) { p.age += dt; p.y += p.vy * dt; }
+    fx = fx.filter(p => p.age < p.life);
+    for (const b of bubbles) { b.y -= b.v * dt; b.x += Math.sin(time * 2 + b.ph) * 0.3; }
+    bubbles = bubbles.filter(b => b.y > view.y0 + 10);
+  }
+
+  function draw() {
+    const c = curClean();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    const tid = activeTank();
+    const BG = IMG['tank_' + tid], PL = IMG['plant_' + tid];
+    if (letterbox && ready(BG)) {   // màn dọc toàn màn hình: lấp viền bằng phông mờ của chính hồ
+      if (!bgSmall || bgSmallId !== tid) {
+        bgSmall = document.createElement('canvas'); bgSmall.width = 48; bgSmall.height = 36;
+        bgSmall.getContext('2d').drawImage(BG, 0, 0, 48, 36);
+        bgSmallId = tid;
+      }
+      const k = Math.max(cv.width / 48, cv.height / 36);
+      ctx.drawImage(bgSmall, (cv.width - 48 * k) / 2, (cv.height - 36 * k) / 2, 48 * k, 36 * k);
+      ctx.fillStyle = 'rgba(2,6,15,0.5)';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+    }
+    ctx.setTransform(dpr * scaleK, 0, 0, dpr * scaleK, dpr * ox, dpr * oy);
+    const BGc = ready(BG) ? scaled(BG) : null;
+    if (BGc) ctx.drawImage(BGc, 0, 0, W, H);
+    else { ctx.fillStyle = '#0a3d52'; ctx.fillRect(0, 0, W, H); }
+
+    // mặt nước gợn sóng: vẽ lại dải trên cùng theo từng lát, lệch ngang theo sin
+    if (ready(BG)) {
+      const top = 8, bot = 52, sw = BGc.width / W;
+      for (let y = top; y < bot; y += 3) {
+        const k = (y - top) / (bot - top);
+        const dx = (Math.sin(time * 1.3 + y * 0.45) + Math.sin(time * 0.7 + y * 0.9) * 0.6) * (1.5 + 4 * k);
+        ctx.drawImage(BGc, 0, y * sw, BGc.width, 3 * sw, dx, y, W, 3);
+      }
+      // vệt sáng trôi trên mặt nước
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 7; i++) {
+        const x = ((i * 130 + time * (14 + i * 3)) % (W + 160)) - 80;
+        const y = top + 6 + (i * 37) % (bot - top - 10);
+        const g = ctx.createLinearGradient(x - 70, 0, x + 70, 0);
+        g.addColorStop(0, 'rgba(190,255,220,0)');
+        g.addColorStop(0.5, `rgba(190,255,220,${0.10 + 0.06 * Math.sin(time * 2 + i)})`);
+        g.addColorStop(1, 'rgba(190,255,220,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x - 70, y, 140, 2.5);
+      }
+      // đường mặt nước lấp lánh
+      ctx.beginPath();
+      for (let x = 12; x <= W - 12; x += 8) {
+        const y = top + Math.sin(x * 0.03 + time * 1.6) * 1.2 + Math.sin(x * 0.011 - time) * 1.5;
+        x === 12 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = 'rgba(210,255,235,0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // tia sáng
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    for (let i = 0; i < 5; i++) {
+      const x = (i * 190 + Math.sin(time * 0.3 + i) * 40 + W) % W;
+      ctx.beginPath();
+      ctx.moveTo(x, 0); ctx.lineTo(x + 60, 0);
+      ctx.lineTo(x + 200, H); ctx.lineTo(x + 140, H);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // bọt khí
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1.2;
+    for (const b of bubbles) {
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // vết bẩn dưới đáy hồ
+    for (const w of waste) {
+      ctx.save();
+      ctx.translate(w.x, w.y); ctx.rotate(w.rot);
+      const g = ctx.createRadialGradient(0, 0, 1, 0, 0, w.r);
+      g.addColorStop(0, 'rgba(70,52,22,0.85)'); g.addColorStop(0.7, 'rgba(60,70,25,0.55)'); g.addColorStop(1, 'rgba(60,70,25,0)');
+      ctx.fillStyle = g;
+      ctx.scale(1.5, 0.8);
+      ctx.beginPath(); ctx.arc(0, 0, w.r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    drawDecor('back');
+    for (const f of fish) drawFish(f);
+
+    // thức ăn
+    for (const fd of food) {
+      ctx.fillStyle = 'rgba(255,196,90,0.95)';
+      ctx.beginPath(); ctx.ellipse(fd.x, fd.y, fd.r * 1.3, fd.r * 0.8, fd.ph, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,240,190,0.7)';
+      ctx.beginPath(); ctx.arc(fd.x - 0.6, fd.y - 0.6, fd.r * 0.35, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // hạt lấp lánh
+    if (fx.length) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const p of fx) {
+        const a = Math.sin(Math.PI * p.age / p.life);
+        ctx.fillStyle = `rgba(255,230,140,${0.85 * a})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (0.6 + a), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    drawDecor('front');
+    drawDecorSelection();
+
+    // cây tiền cảnh: lung lay nhẹ, rậm hơn theo cấp cây
+    if (PL && ready(PL)) {
+      const lv = plantLevel();
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, 0.4 + 0.15 * lv);
+      ctx.translate(W / 2, H);
+      ctx.transform(1, 0, Math.sin(time * 0.9) * 0.012, 1, 0, 0);
+      ctx.drawImage(scaled(PL), -W / 2, -H, W, H);
+      ctx.restore();
+    }
+
+    // nước đục (xanh rêu) phủ lên toàn bộ
+    if (c < 100) {
+      ctx.fillStyle = `rgba(90,110,40,${(100 - c) / 100 * 0.6})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    if (cleanMode && ptr) {
+      ctx.strokeStyle = 'rgba(160,235,255,0.8)'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.arc(ptr.x, ptr.y, 32, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    }
+
+    if (ready(IMG.glass)) ctx.drawImage(scaled(IMG.glass), 0, 0, W, H);
+
+  }
+
+  function frame(now) {
+    if (now - lastT < (cleanMode ? 15 : 31)) { requestAnimationFrame(frame); return; }
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    time += dt;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- Khởi động ----------
+  resizeCanvas();
+  $('strict').checked = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
+  syncFish();
+  renderAll();
+  iapInit();
+  adsInit();
+  initDecor();
+  let curDay = todayKey();
+  if (S.focus && AU.needsGesture() && (AU.cfg.ambient || AU.cfg.music) && !AU.cfg.muted) say('Chạm vào màn hình để bật nhạc và tiếng hồ cá.');
+  maybeGift();
+  maybeWelcomeGems();
+  setInterval(() => {
+    maybeGift();
+    maybeWelcomeGems();
+    updateAdUI();
+    tickFocus();
+    syncFish();
+    renderStatus();
+    if (todayKey() !== curDay) { curDay = todayKey(); renderAll(); }
+  }, 1000);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
