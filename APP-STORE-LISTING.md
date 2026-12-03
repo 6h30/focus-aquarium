@@ -7,19 +7,21 @@ Không quảng cáo trên iOS. Không tài khoản. Dữ liệu chỉ nằm trê
 
 **Name (≤30):** `Focus aquarium` (nếu bị trùng thì `Focus aquarium: Study Timer`)
 **Subtitle (≤30):** `Grow a tank while you focus`
-**Promotional text (≤170):** `Put your phone down, finish your tasks, and watch your planted aquarium grow. No account, no ads.`
+**Promotional text (≤170):** `Go full screen while you work and watch your fish swim. Finish tasks and grow your planted aquarium. No account, no ads.`
 **Keywords (≤100):** `focus,timer,pomodoro,habit,study,aquarium,fish,tank,productivity,tasks,calm,pet`
 **Category:** Productivity (phụ: Lifestyle) · **Support URL / Marketing URL:** trang GitHub Pages của repo (xem IOS-SETUP.md) · **Privacy URL:** `<trang pages>/privacy.html`
 **Copyright:** `2026 Duyen Ho Thi My` (tên bạn muốn hiện)
 
 **Description:**
 ```
-Focus aquarium helps you put your phone down and get things done, with a beautiful, lifelike planted aquarium.
+Focus aquarium turns your focus time into a calm, lifelike planted aquarium.
+
+Start a session, go full screen, and keep working while you watch your fish swim. The tank sits quietly beside you with a countdown clock, so studying or working feels relaxed instead of lonely.
 
 Every small task you finish and every focus session you complete makes your tank better: clearer water, lusher plants, and new fish.
 
 FEATURES
-• Focus lock: pick a time and the screen turns into a full-screen aquarium with a countdown clock. Leaving early means holding a button for 2 seconds.
+• Focus mode: pick a time and tap Start. The screen turns into a full-screen aquarium with a countdown clock, so you can work and watch your fish swim. Leaving early means holding a button for 2 seconds.
 • Daily tasks: drink water, take a walk, study, tidy your desk... finish them to earn coins. Add your own tasks too.
 • Feed and clean: sprinkle food and watch the fish swim over to eat, and wipe the dirt off the bottom to keep the water clear.
 • Collect fish: neon tetra, cardinal tetra, ember tetra, cherry barb, harlequin rasbora, silver hatchetfish and more, bought with the coins you earn.
