@@ -1,0 +1,27 @@
+Reply to Guideline 2.1 (Information Needed)
+
+1. SCREEN RECORDING
+A screen recording captured on a physical iPhone (latest iOS) is attached to this submission (Attachment field, "focus-aquarium-demo.mp4"). It starts at app launch and shows: adding and completing a daily task, starting a focus session, feeding the fish, opening Shop > Fish and Shop > Diamonds, and the diamond purchase sheet.
+
+2. PURPOSE AND AUDIENCE
+Focus aquarium is a focus timer and daily-task tracker for students and anyone who wants to put the phone down. Finishing tasks and focus sessions earns coins that grow a virtual planted aquarium (fish, plants, decorations). It targets ages 13+ and helps people study or work without distraction.
+
+3. HOW TO USE IT
+No sign-in, account or sample file is needed. Open the app, then:
+- Tasks tab: tap a task to complete it and earn coins.
+- Focus tab: choose a time and tap Start. The screen becomes a full-screen aquarium with a countdown. Leaving early needs a 2-second button hold.
+- Shop: spend coins on fish and decorations. Diamonds (Shop > Diamonds) buy rare fish and decorations.
+
+4. EXTERNAL SERVICES
+- Apple StoreKit / In-App Purchase for the four optional consumable diamond packs (gem_50, gem_120, gem_330, gem_900).
+- Google Fonts (fonts.googleapis.com) to load two fonts (Baloo 2, Nunito) at launch; no personal data is sent.
+No analytics, advertising, tracking, login or AI service is used. All progress is stored on the device.
+
+5. REGIONAL DIFFERENCES
+The app works the same in every region where it is available. It is not offered in mainland China.
+
+6. REGULATED INDUSTRY
+None. The app contains no third-party protected material.
+
+IN-APP PURCHASES
+Four optional diamond packs (consumable), Shop > Diamonds. Diamonds are never required to use the app, and some can be received as gifts.

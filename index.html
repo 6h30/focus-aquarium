@@ -287,6 +287,10 @@ input[type=range]{flex:1;height:30px;accent-color:var(--btn);cursor:pointer}
 .tank .acts{display:flex;gap:8px;flex-wrap:wrap}
 .tank.vip{border-color:var(--gold);background:linear-gradient(180deg,#5a4510,#1b2d33 75%);box-shadow:0 0 0 1px rgba(255,207,74,.35),0 0 22px rgba(255,207,74,.22)}
 .tank.using{border-color:var(--green);box-shadow:0 0 0 1px rgba(93,224,138,.4),0 0 20px rgba(93,224,138,.2)}
+/* Màn hình hẹp (iPhone nhỏ): thu gọn thanh trên cho vừa 5 nút */
+@media (max-width:420px){
+  .logo > span:not(.mark){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
 /* Điện thoại dọc: hồ vuông, lớn hơn; điện thoại ngang: hồ cao kín màn hình, bảng điều khiển bên phải */
 @media (max-width:959px) and (orientation:portrait){#stage:not(.is-fs){aspect-ratio:1/1}}
 @media (orientation:landscape) and (max-height:560px) and (max-width:1100px){
@@ -402,6 +406,7 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
     <span>Focus aquarium</span>
   </div>
   <div class="hdr-right">
+    <button class="pill" id="langHdr" aria-label="Language" title="Language / Ngôn ngữ" style="font-weight:800;cursor:pointer"></button>
     <button class="pill sndpill sndtoggle" id="sndHdr" aria-label="Bật hoặc tắt âm thanh" title="Bật hoặc tắt âm thanh">
       <svg class="ic i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>
       <svg class="ic i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></svg>
@@ -602,10 +607,20 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
   try {
     var saved = localStorage.getItem(KEY);
     if (saved === 'vi' || saved === 'en') LANG = saved;
-    else LANG = /^vi\b/i.test(navigator.language || '') ? 'vi' : 'en';
+    else LANG = 'en';   // bản App Store: mặc định tiếng Anh, đổi sang tiếng Việt trong Cài đặt
   } catch (e) { /* mặc định tiếng Anh */ }
   window.__LANG = LANG;
   document.documentElement.lang = LANG;
+
+  (function setupHdrLang() {
+    var b = document.getElementById('langHdr');
+    if (!b) return;
+    b.textContent = LANG === 'en' ? 'VI' : 'EN';   // hiện ngôn ngữ sẽ đổi sang
+    b.addEventListener('click', function () {
+      try { localStorage.setItem(KEY, LANG === 'en' ? 'vi' : 'en'); } catch (e) { /* bỏ qua */ }
+      location.reload();
+    });
+  })();
 
   function setupSelect() {
     var sel = document.getElementById('langSel');
@@ -648,6 +663,8 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
     'Hôm nay hết lượt xem quảng cáo. Mai quay lại nhé.': 'No more ads to watch today. Come back tomorrow.', 'Hôm nay hết lượt xem quảng cáo.': 'No more ads to watch today.',
     'Chưa có quảng cáo lúc này. Thử lại sau ít phút nhé.': 'No ad is available right now. Try again in a few minutes.',
     'Gói kim cương sắp ra mắt.': 'Diamond packs are coming soon.',
+    'Gõ tên nhiệm vụ trước nhé.': 'Type a task name first.', 'Thử lại': 'Retry', 'Đang tải giá...': 'Loading prices...',
+    'Chưa tải được giá. Thử lại sau nhé.': "Prices couldn't load. Please try again later.",
     'Thanh toán đang chờ xử lý. Kim cương sẽ vào khi hoàn tất.': 'Payment is pending. Diamonds arrive once it completes.',
     'Quà mới: kim cương!': 'New gift: diamonds!',
     'Vào Cửa hàng, mục Trang trí để chọn đồ. Có đồ trả bằng xu, có đồ trả bằng kim cương.': 'Open the Shop, Decor section, to pick items. Some cost coins and some cost diamonds.',
@@ -1690,7 +1707,7 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
     e.preventDefault();
     const input = document.getElementById('newTask');
     const name = input.value.trim();
-    if (!name) return;
+    if (!name) { AU.sfx('error'); say('Gõ tên nhiệm vụ trước nhé.'); input.focus(); return; }
     S.tasks.push({ id: 't' + Date.now(), name, reward: 5 });
     input.value = '';
     save(); renderAll();
@@ -2129,6 +2146,14 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
     const t = left <= 0 ? 'Hôm nay hết lượt xem quảng cáo.' : wait > 0 ? `Chờ ${wait} giây nữa.` : `Còn ${left} lượt hôm nay.`;
     document.querySelectorAll('.adnote').forEach(n => { if (n.textContent !== t) n.textContent = t; });
   }
+  async function retryPrices() {
+    if (IAP.busy) return;
+    IAP.busy = true; say('Đang tải giá...'); renderAll();
+    try { await iapInit(); } catch (e) { /* bỏ qua */ }
+    IAP.busy = false;
+    if (!Object.keys(IAP.prices).length) say('Chưa tải được giá. Thử lại sau nhé.');
+    renderAll();
+  }
   async function buyGems(pack) {
     if (S.focus) { AU.sfx('error'); return say('Đang khoá, chưa mua được.'); }
     const b = billing();
@@ -2185,12 +2210,12 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
     const packs = el('div', { class: 'packs' });
     GEM_PACKS.forEach(p => {
       const ok = canBuyGems(p.id);
-      if (HIDE_SOON && !ok) return;
+      const retry = isIOS && !ok;   // iOS: giá chưa tải được thì vẫn hiện gói, bấm "Thử lại" để tải lại
       packs.append(el('div', { class: 'pack' },
         el('div', { class: 'pg' }, icon('gem'), String(p.gems)),
         el('div', { class: 'pn' }, p.name),
-        el('button', { class: 'btn gold sm', disabled: !ok || IAP.busy || !!S.focus, onclick: () => buyGems(p) },
-          ok ? el('span', { class: 'price' }, IAP.prices[p.id]) : el('span', null, 'Sắp ra mắt'))));
+        el('button', { class: 'btn gold sm', disabled: retry ? IAP.busy : (!ok || IAP.busy || !!S.focus), onclick: retry ? retryPrices : () => buyGems(p) },
+          ok ? el('span', { class: 'price' }, IAP.prices[p.id]) : el('span', null, retry ? 'Thử lại' : 'Sắp ra mắt'))));
     });
     card.append(packs);
     setTimeout(updateAdUI, 0);
