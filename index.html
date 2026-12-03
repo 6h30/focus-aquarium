@@ -664,7 +664,7 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
     'Chưa có quảng cáo lúc này. Thử lại sau ít phút nhé.': 'No ad is available right now. Try again in a few minutes.',
     'Gói kim cương sắp ra mắt.': 'Diamond packs are coming soon.',
     'Gõ tên nhiệm vụ trước nhé.': 'Type a task name first.', 'Thử lại': 'Retry', 'Đang tải giá...': 'Loading prices...',
-    'Chưa tải được giá. Thử lại sau nhé.': "Prices couldn't load. Please try again later.",
+    'Chưa tải được giá. Thử lại sau nhé.': "Prices couldn't load. Please try again later.", 'Chưa tải được giá.': "Prices couldn't load.",
     'Thanh toán đang chờ xử lý. Kim cương sẽ vào khi hoàn tất.': 'Payment is pending. Diamonds arrive once it completes.',
     'Quà mới: kim cương!': 'New gift: diamonds!',
     'Vào Cửa hàng, mục Trang trí để chọn đồ. Có đồ trả bằng xu, có đồ trả bằng kim cương.': 'Open the Shop, Decor section, to pick items. Some cost coins and some cost diamonds.',
@@ -936,7 +936,7 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
     gems: ['gem_50', 'gem_120', 'gem_330', 'gem_900']   // hàng tiêu hao: mua được nhiều lần
   };
   const allIapIds = () => Object.values(IAP_IDS.fish).concat(Object.values(IAP_IDS.tank), IAP_IDS.gems);
-  const IAP = { prices: {}, busy: false };
+  const IAP = { prices: {}, busy: false, err: '' };
   const canBuyVip = (kind, id) => VIP_ON && !!IAP.prices[IAP_IDS[kind][id]];
   const canBuyGems = id => !!IAP.prices[id];
   const vipPrice = (kind, id, fallback) => IAP.prices[IAP_IDS[kind][id]] || fallback;
@@ -1918,11 +1918,11 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
       const ids = allIapIds();
       const r = await b.getProducts({ ids });
       (r.products || []).forEach(p => { IAP.prices[p.id] = p.price; });
-      if (!Object.keys(IAP.prices).length) return;   // chưa tạo sản phẩm trên Play Console: giữ "Sắp ra mắt"
+      if (!Object.keys(IAP.prices).length) { IAP.err = 'the store returned no products'; return; }   // chưa tạo sản phẩm trên Play Console: giữ "Sắp ra mắt"
       VIP_ON = true;
       if (b.addListener) b.addListener('purchasesUpdated', iapRestore);
       await iapRestore();
-    } catch (e) { /* cửa hàng không dùng được: giữ "Sắp ra mắt" */ }
+    } catch (e) { IAP.err = String((e && (e.message || e.code)) || e).slice(0, 90); /* cửa hàng không dùng được: giữ "Sắp ra mắt" */ }
     renderAll();
   }
 
@@ -2151,7 +2151,7 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
     IAP.busy = true; say('Đang tải giá...'); renderAll();
     try { await iapInit(); } catch (e) { /* bỏ qua */ }
     IAP.busy = false;
-    if (!Object.keys(IAP.prices).length) say('Chưa tải được giá. Thử lại sau nhé.');
+    if (!Object.keys(IAP.prices).length) say('Chưa tải được giá. Thử lại sau nhé.' + (IAP.err ? ' (' + IAP.err + ')' : ''));
     renderAll();
   }
   async function buyGems(pack) {
