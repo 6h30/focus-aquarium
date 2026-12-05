@@ -560,7 +560,6 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   <!-- Khoá tập trung -->
   <section id="tab-focus" class="hidden">
     <div id="focusSetup" class="card">
-      <div class="sec" style="margin-top:0"><span>Phiên tập trung</span></div>
       <div class="durs" id="focusChips">
         <button class="dur" data-min="15"><b>15</b><span>phút</span></button>
         <button class="dur active" data-min="25"><b>25</b><span>phút</span></button>
@@ -573,11 +572,6 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
         <span class="c2"><svg class="ic" viewBox="0 0 24 24"><use href="#i-drop"/></svg>Nước +10%</span>
       </div>
       <button class="btn green block pulse" id="startFocus" style="font-size:19px;min-height:54px">Bắt đầu tập trung</button>
-      <details class="more">
-        <summary>Tuỳ chọn</summary>
-        <label class="check"><input type="checkbox" id="autoFs" checked><span>Tự vào toàn màn hình khi bắt đầu</span></label>
-        <label class="check"><input type="checkbox" id="strict"><span>Chế độ đặt điện thoại xuống: rời app hơn 10 giây thì một con cá bị ốm</span></label>
-      </details>
     </div>
     <div id="focusRun" class="card hidden">
       <p class="muted" style="margin-top:0;text-align:center">Hồ đang khoá. Làm việc của bạn đi, hồ sẽ đợi.</p>
@@ -588,7 +582,10 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
       </div>
     </div>
     <details class="card more" id="soundCard">
-      <summary>Âm thanh và ngôn ngữ <small id="volTxt">60%</small></summary>
+      <summary>Tuỳ chọn</summary>
+      <label class="check"><input type="checkbox" id="autoFs" checked><span>Tự vào toàn màn hình khi bắt đầu</span></label>
+      <label class="check"><input type="checkbox" id="strict"><span>Chế độ đặt điện thoại xuống: rời app hơn 10 giây thì một con cá bị ốm</span></label>
+      <div class="sec" style="margin:10px 2px 4px"><span>Âm thanh</span><small id="volTxt">60%</small></div>
       <div class="volrow">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>
         <input type="range" id="vol" min="0" max="100" step="5" aria-label="Âm lượng">
