@@ -388,7 +388,8 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
 .panel>section{padding-top:0}
 .tank-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px;margin-bottom:8px}
 .tank{display:block;width:100%;padding:5px;text-align:center;color:inherit;font:inherit;cursor:pointer;border-radius:16px}
-.tank .thumb{max-width:none;flex:none;aspect-ratio:3/4;border-radius:11px}
+.tank .thumb{max-width:none;flex:none;aspect-ratio:1/1;border-radius:11px}
+.tank .ds .price{display:inline-flex;align-items:center;gap:4px}.tank .ds .price .ic{width:15px;height:15px}.tank .ds.gemprice{color:var(--cyan-hi)}
 .tank .meta{display:block;margin-top:5px;text-align:center}
 .tank .nm{font-size:12.5px;line-height:1.15;min-height:2.3em;display:flex;align-items:center;justify-content:center}
 .tank .ds{font-size:11px;margin-top:0;color:var(--gold);font-weight:800}
@@ -401,6 +402,7 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
 .stile .nm{font-family:var(--font-h);font-weight:800;font-size:11px;line-height:1.1;text-align:center;overflow-wrap:anywhere}
 .stile .cnt{position:absolute;top:3px;right:4px;font-size:11px;color:var(--gold)}
 i.hint{font-style:normal;opacity:.8}
+.tank.prev{border-color:var(--cyan-hi);box-shadow:0 0 0 1px rgba(127,224,255,.5),0 0 16px rgba(127,224,255,.3)}
 details.more{margin:12px 0 0}
 details.more>summary{cursor:pointer;color:var(--muted);font:800 14px var(--font-h);padding:6px 2px;list-style:none}
 details.more>summary::-webkit-details-marker{display:none}
@@ -719,7 +721,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     'Cá neon': 'Neon tetra', 'Cá cardinal': 'Cardinal tetra', 'Cá ember cam': 'Ember tetra', 'Cá cherry barb': 'Cherry barb',
     'Cá harlequin': 'Harlequin rasbora', 'Cá bạc hatchet': 'Silver hatchetfish', 'Cá betta xanh': 'Blue betta',
     'Cá thiên thần': 'Angelfish', 'Cá đĩa': 'Discus', 'Cá koi Kohaku': 'Kohaku koi', 'Cá sư tử': 'Lionfish', 'Cá rồng vàng': 'Golden arowana',
-    'Rừng Amazon': 'Amazon Jungle', 'Vườn sắc màu': 'Color Garden', 'Núi đá hoàng hôn': 'Sunset Stone Mountain',
+    'Rừng Amazon': 'Amazon Jungle', 'Vườn sắc màu': 'Color Garden', 'Núi đá hoàng hôn': 'Sunset Stone Mountain', 'Đền cổ chìm': 'Sunken Temple', 'Rạn tử tinh': 'Amethyst Reef', 'Vòm cổ thụ': 'Ancient Root Arch', 'Hồ mới!': 'New tank!',
     'Rêu, dương xỉ và lũa cổ': 'Moss, ferns and old driftwood', 'Thảm cây đỏ hồng rực rỡ': 'A vivid carpet of red and pink plants',
     'Đá Iwagumi dưới nắng vàng': 'Iwagumi stones in golden light',
     'Uống 1 ly nước': 'Drink a glass of water', 'Đi bộ 10 phút': 'Walk for 10 minutes', 'Học 25 phút': 'Study for 25 minutes', 'Dọn bàn làm việc': 'Tidy your desk',
@@ -794,7 +796,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   };
   var NAME = {}; // tên cá không kèm VIP
   ['Cá neon', 'Cá cardinal', 'Cá ember cam', 'Cá cherry barb', 'Cá harlequin', 'Cá bạc hatchet', 'Cá betta xanh', 'Cá thiên thần', 'Cá đĩa', 'Cá koi Kohaku', 'Cá sư tử', 'Cá rồng vàng',
-    'Rừng Amazon', 'Vườn sắc màu', 'Núi đá hoàng hôn'].concat(["Cá neon", "Cá cardinal", "Cá ember cam", "Cá cherry barb", "Cá harlequin", "Cá bạc hatchet", "Cá bảy màu đuôi quạt", "Cá sọc ngựa", "Cá chuột panda", "Cá kiếm đỏ", "Cá chạch kuhli", "Cá hồng y pyjama", "Cá sặc trân châu", "Cá cầu vồng Boesemani", "Cá bống lửa", "Cá gramma hoàng gia", "Cá hề cam trắng", "Cá đuôi gai vàng", "Cá đuôi gai xanh", "Cá hồng y Banggai", "Cá bướm mõm dài", "Cá trạng nguyên", "Cá thù lù cờ dài", "Cá thiên thần hoàng đế", "Hồ cát trống", "Tảo cầu Marimo", "Thảm rêu Java", "Rong xà lách biển", "Bụi rêu Christmas", "Rong đồng tiền", "Vỏ ốc biển", "Cụm sỏi suối", "Rêu lửa", "Thảm rêu Pellia", "Đá nham thạch đen", "Hang chum đất nung", "Vòm gốm cổ", "Rong đỏ Gracilaria", "Rong nho đỏ", "Rong lông chim", "Rễ lũa phân nhánh", "Gờ đá phiến", "Đá Seiryu vân trắng", "Đá rồng nâu", "Cụm ống gốm trú ẩn", "Vòm đá vôi", "Đèn gốm men ngọc", "Mũ lặn đồng cổ", "Xác thuyền gỗ"]).forEach(function (k) { NAME[k] = EXACT[k]; });
+    'Rừng Amazon', 'Vườn sắc màu', 'Núi đá hoàng hôn', 'Đền cổ chìm', 'Rạn tử tinh', 'Vòm cổ thụ'].concat(["Cá neon", "Cá cardinal", "Cá ember cam", "Cá cherry barb", "Cá harlequin", "Cá bạc hatchet", "Cá bảy màu đuôi quạt", "Cá sọc ngựa", "Cá chuột panda", "Cá kiếm đỏ", "Cá chạch kuhli", "Cá hồng y pyjama", "Cá sặc trân châu", "Cá cầu vồng Boesemani", "Cá bống lửa", "Cá gramma hoàng gia", "Cá hề cam trắng", "Cá đuôi gai vàng", "Cá đuôi gai xanh", "Cá hồng y Banggai", "Cá bướm mõm dài", "Cá trạng nguyên", "Cá thù lù cờ dài", "Cá thiên thần hoàng đế", "Hồ cát trống", "Tảo cầu Marimo", "Thảm rêu Java", "Rong xà lách biển", "Bụi rêu Christmas", "Rong đồng tiền", "Vỏ ốc biển", "Cụm sỏi suối", "Rêu lửa", "Thảm rêu Pellia", "Đá nham thạch đen", "Hang chum đất nung", "Vòm gốm cổ", "Rong đỏ Gracilaria", "Rong nho đỏ", "Rong lông chim", "Rễ lũa phân nhánh", "Gờ đá phiến", "Đá Seiryu vân trắng", "Đá rồng nâu", "Cụm ống gốm trú ẩn", "Vòm đá vôi", "Đèn gốm men ngọc", "Mũ lặn đồng cổ", "Xác thuyền gỗ"]).forEach(function (k) { NAME[k] = EXACT[k]; });
   function nm(s) {
     var vip = / VIP$/.test(s);
     var base = vip ? s.replace(/ VIP$/, '') : s;
@@ -976,7 +978,11 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     rung:   { name: 'Rừng Amazon',       desc: 'Rêu, dương xỉ và lũa cổ',        vip: false, bg: 'ho/rung.webp',   plants: 'ho/rung_cay.webp' },
     sacmau: { name: 'Vườn sắc màu',      desc: 'Thảm cây đỏ hồng rực rỡ',        vip: false, bg: 'ho/sacmau.webp', plants: 'ho/sacmau_cay.webp' },
     trong:  { name: 'Hồ cát trống',      desc: 'Tự trang trí theo ý bạn',        vip: false, bg: 'ho/trong.webp',  plants: '', decor: true },
-    nui:    { name: 'Núi đá hoàng hôn',  desc: 'Đá Iwagumi dưới nắng vàng',      vip: true,  bg: 'ho/nui.webp',    plants: 'ho/nui_cay.webp', priceText: '69.000đ' }
+    nui:    { name: 'Núi đá hoàng hôn',  desc: 'Đá Iwagumi dưới nắng vàng',      vip: true,  bg: 'ho/nui.webp',    plants: 'ho/nui_cay.webp', priceText: '69.000đ' },
+    // Hồ cao cấp mua bằng kim cương (mở một lần, giữ mãi)
+    den:    { name: 'Đền cổ chìm',       desc: 'Vòm đá phủ rêu dưới nắng vàng',  gem: true, price: 120, bg: 'ho/den.webp',          plants: 'ho/den_cay.webp' },
+    ran:    { name: 'Rạn tử tinh',       desc: 'San hô tím trên cát trắng',      gem: true, price: 120, bg: 'ho/ran_tu_tinh.webp',  plants: '' },
+    vom:    { name: 'Vòm cổ thụ',        desc: 'Rễ cổ thụ cong trên lối cát',    gem: true, price: 120, bg: 'ho/vom_co_thu.webp',   plants: '' }
   };
   // id cũ → id mới (giữ dữ liệu đã lưu)
   const LEGACY = { 'bay-mau': 'neon', 'ca-vang': 'ember' };
@@ -1019,6 +1025,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
       feedDay: '', feedN: 0,         // số lần cho ăn có thưởng trong ngày
       tank: 'rung',      // hồ đang dùng
       vipTanks: [],      // hồ VIP đã mở
+      gemTanks: [],      // hồ mua bằng kim cương đã mở
       streak: { count: 0, last: '', freezes: 2, week: 0 },
       gems: 0,           // kim cương
       gemTokens: [],     // mã giao dịch gói kim cương đã cộng (tránh cộng hai lần)
@@ -1040,7 +1047,8 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
         if (!st.owned.length) st.owned = def.owned;
         st.sick = (Array.isArray(st.sick) ? st.sick : []).filter(i => Number.isInteger(i) && i >= 0 && i < st.owned.length);
         st.vipTanks = (Array.isArray(st.vipTanks) ? st.vipTanks : []).filter(id => TANKS[id] && TANKS[id].vip);
-        if (!TANKS[st.tank] || (TANKS[st.tank].vip && !st.vipTanks.includes(st.tank))) st.tank = 'rung';
+        st.gemTanks = (Array.isArray(st.gemTanks) ? st.gemTanks : []).filter(id => TANKS[id] && TANKS[id].gem);
+        if (!TANKS[st.tank] || (TANKS[st.tank].vip && !st.vipTanks.includes(st.tank)) || (TANKS[st.tank].gem && !st.gemTanks.includes(st.tank))) st.tank = 'rung';
         st.streak = Object.assign(def.streak, st.streak && typeof st.streak === 'object' ? st.streak : {});
         if (!Array.isArray(st.tasks)) st.tasks = def.tasks;
         if (!st.done || typeof st.done !== 'object') st.done = {};
@@ -1992,6 +2000,17 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     floatText('Hồ VIP mới!');
     chooseTank(id);
   }
+  function buyGemTank(id) {
+    const t = TANKS[id];
+    if (S.focus) { AU.sfx('error'); return say('Đang khoá, chưa mở được.'); }
+    if (S.gemTanks.includes(id)) return;
+    if (!canPay('gem', t.price)) { AU.sfx('error'); return say(noMoney('gem')); }
+    pay('gem', t.price);
+    S.gemTanks.push(id);
+    AU.sfx('buy');
+    floatText('Hồ mới!');
+    chooseTank(id);
+  }
   function previewTankFor(id) {
     previewTank = id; invalidateBg();
     clearTimeout(previewTimer);
@@ -2007,18 +2026,19 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     Object.keys(TANKS).forEach(id => {
       const t = TANKS[id];
       if (t.vip && !canBuyVip('tank', id) && !S.vipTanks.includes(id)) return;
-      const owned = !t.vip || S.vipTanks.includes(id);
+      const owned = t.gem ? S.gemTanks.includes(id) : (!t.vip || S.vipTanks.includes(id));
       const using = S.tank === id;
       const thumb = el('div', { class: 'thumb' }, el('img', { src: 'assets/' + t.bg, alt: t.name, loading: 'lazy' }));
       if (t.vip) thumb.append(el('div', { class: 'tag' }, icon('crown'), 'VIP'));
       if (using) thumb.append(el('div', { class: 'tick' }, '✓'));
       const meta = el('div', { class: 'meta' }, el('div', { class: 'nm' }, t.name));
-      if (!owned) meta.append(el('div', { class: 'ds' }, canBuyVip('tank', id) ? vipPrice('tank', id, t.priceText) : 'Sắp ra mắt'));
+      if (!owned) meta.append(el('div', { class: t.gem ? 'ds gemprice' : 'ds' }, t.gem ? el('span', { class: 'price' }, icon('gem'), String(t.price)) : (canBuyVip('tank', id) ? vipPrice('tank', id, t.priceText) : 'Sắp ra mắt')));
       // Chạm vào hồ: hồ của mình thì dùng ngay; hồ VIP chưa mua thì xem thử, chạm lần nữa để mua
       const act = owned ? () => chooseTank(id)
+        : t.gem ? (previewTank === id ? () => buyGemTank(id) : () => previewTankFor(id))
         : previewTank === id && canBuyVip('tank', id) && !IAP.busy ? () => buyTank(id)
         : () => previewTankFor(id);
-      grid.append(el('button', { class: 'tank' + (t.vip ? ' vip' : '') + (using ? ' using' : ''), type: 'button', 'aria-label': t.name, onclick: act }, thumb, meta));
+      grid.append(el('button', { class: 'tank' + (t.vip ? ' vip' : '') + (using ? ' using' : '') + (previewTank === id ? ' prev' : ''), type: 'button', 'aria-label': t.name, onclick: act }, thumb, meta));
     });
     box.append(grid);
   }
