@@ -1634,7 +1634,10 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   }
   async function enterFs() {
     // Trong app Android dùng chế độ phủ kín của chính app (WebView không hỗ trợ Fullscreen API)
-    const req = window.AndroidFS ? null : (stage.requestFullscreen || stage.webkitRequestFullscreen);
+    // Trên iPhone/iPad iOS tự thêm nút X của hệ thống khi dùng Fullscreen API, nên ở đó dùng chế độ phủ kín của chính app
+    const onIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+      || !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios');
+    const req = (window.AndroidFS || onIOS) ? null : (stage.requestFullscreen || stage.webkitRequestFullscreen);
     if (req) {
       try { await req.call(stage); syncFsClass(); return; } catch (e) { /* thử cách dự phòng */ }
     }
