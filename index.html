@@ -2638,12 +2638,72 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   window.addEventListener('resize', resizeCanvas);
   window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 200));
 
-  // Cá sống sát đáy chỉ lượn ở dải thấp; các cá khác bơi lên xuống khắp hồ
-  const BOTTOM_FISH = ['kuhli_loach', 'panda_cory', 'fire_goby', 'mandarin_dragonet'];
+  // Kiểu bơi theo từng loài (theo tập tính ngoài đời)
+  //  zone: dải độ sâu trong hồ (0 = sát mặt nước, 1 = sát đáy)   spd: tốc độ so với cá thường
+  //  wave: độ uốn của thân (cá thân cứng như cá thiên thần, cá đuôi gai uốn rất ít; cá chạch uốn nhiều)
+  //  style: cruise = bơi đều · glide = lướt chậm, thỉnh thoảng nghỉ · hover = lơ lửng, thỉnh thoảng bơi một đoạn ngắn · burst = lao nhanh rồi đứng yên
+  //  school: sống đàn, bám theo nhau
+  const SWIM = {
+    neon:                  { zone: [0.15, 0.70], spd: 1.0,  wave: 1.0, style: 'cruise', school: true },
+    cardinal:              { zone: [0.15, 0.70], spd: 1.0,  wave: 1.0, style: 'cruise', school: true },
+    ember:                 { zone: [0.20, 0.75], spd: 0.9,  wave: 1.0, style: 'cruise', school: true },
+    cherry:                { zone: [0.30, 0.85], spd: 0.8,  wave: 1.0, style: 'cruise', school: true },
+    harlequin:             { zone: [0.10, 0.65], spd: 1.0,  wave: 1.0, style: 'cruise', school: true },
+    hatchet:               { zone: [0.00, 0.18], spd: 0.9,  wave: 0.5, style: 'hover',  school: true },
+    fancy_guppy:           { zone: [0.10, 0.60], spd: 1.0,  wave: 1.1, style: 'cruise' },
+    zebra_danio:           { zone: [0.05, 0.55], spd: 1.4,  wave: 1.2, style: 'cruise', school: true },
+    panda_cory:            { zone: [0.82, 1.00], spd: 0.9,  wave: 0.7, style: 'burst',  school: true },
+    red_swordtail:         { zone: [0.10, 0.60], spd: 1.1,  wave: 0.9, style: 'cruise' },
+    kuhli_loach:           { zone: [0.88, 1.00], spd: 0.6,  wave: 1.8, style: 'glide' },
+    pajama_cardinalfish:   { zone: [0.50, 0.85], spd: 0.55, wave: 0.5, style: 'hover' },
+    pearl_gourami:         { zone: [0.10, 0.55], spd: 0.6,  wave: 0.7, style: 'glide' },
+    boesemani_rainbowfish: { zone: [0.25, 0.70], spd: 0.95, wave: 1.0, style: 'cruise', school: true },
+    fire_goby:             { zone: [0.60, 0.95], spd: 0.8,  wave: 0.8, style: 'burst' },
+    royal_gramma:          { zone: [0.45, 0.85], spd: 0.65, wave: 0.5, style: 'hover' },
+    ocellaris_clownfish:   { zone: [0.55, 0.92], spd: 0.8,  wave: 0.9, style: 'burst' },
+    yellow_tang:           { zone: [0.25, 0.80], spd: 1.0,  wave: 0.45, style: 'cruise' },
+    regal_blue_tang:       { zone: [0.30, 0.85], spd: 0.95, wave: 0.45, style: 'cruise' },
+    banggai_cardinalfish:  { zone: [0.50, 0.90], spd: 0.5,  wave: 0.5, style: 'hover' },
+    longnose_butterflyfish:{ zone: [0.40, 0.90], spd: 0.7, wave: 0.45, style: 'hover' },
+    mandarin_dragonet:     { zone: [0.88, 1.00], spd: 0.5, wave: 0.8, style: 'glide' },
+    moorish_idol:          { zone: [0.15, 0.65], spd: 0.6,  wave: 0.4, style: 'glide' },
+    emperor_angelfish:     { zone: [0.30, 0.75], spd: 0.55, wave: 0.4, style: 'glide' },
+    betta:                 { zone: [0.10, 0.60], spd: 0.7,  wave: 0.9, style: 'hover' },
+    'thien-than':          { zone: [0.10, 0.70], spd: 0.5,  wave: 0.4, style: 'glide' },
+    dia:                   { zone: [0.35, 0.80], spd: 0.45, wave: 0.4, style: 'glide' },
+    koi:                   { zone: [0.25, 0.75], spd: 0.55, wave: 1.2, style: 'glide' },
+    'su-tu':               { zone: [0.40, 0.85], spd: 0.5,  wave: 0.4, style: 'hover' },
+    'rong-vang':           { zone: [0.00, 0.30], spd: 0.7,  wave: 0.8, style: 'glide' }
+  };
+  const SWIM_DEFAULT = { zone: [0.1, 0.8], spd: 1, wave: 1, style: 'cruise' };
+  const swimOf = f => SWIM[f.id] || SWIM_DEFAULT;
+  const BAND_EXTRA = 45;   // cá sát đáy được xuống thấp hơn dải thường một chút, gần lớp cát
   function pickDepth(f, b) {
-    const lo = BOTTOM_FISH.includes(f.id) ? b.y0 + (b.y1 - b.y0) * 0.65 : b.y0;
-    f.ty = lo + Math.random() * (b.y1 - lo);
+    const z = swimOf(f).zone, span = (b.y1 + BAND_EXTRA) - b.y0;
+    let ty = b.y0 + span * z[0] + Math.random() * span * (z[1] - z[0]);
+    // cá sống đàn: bám theo độ sâu và hướng bơi của những con cùng loài
+    if (swimOf(f).school) {
+      const mates = fish.filter(g => g !== f && g.id === f.id);
+      if (mates.length) {
+        const cx = mates.reduce((a, g) => a + g.x, 0) / mates.length, cy = mates.reduce((a, g) => a + g.baseY, 0) / mates.length;
+        const dirSum = mates.reduce((a, g) => a + g.dir, 0);
+        ty = cy + (ty - cy) * 0.35;
+        if (Math.abs(f.x - cx) > 150 && Math.random() < 0.7) f.dir = cx > f.x ? 1 : -1;
+        else if (dirSum !== 0 && Math.random() < 0.35) f.dir = dirSum > 0 ? 1 : -1;
+      }
+    }
+    if (!swimOf(f).school && Math.random() < 0.18) f.dir = -f.dir;   // cá lẻ thỉnh thoảng đổi chiều
+    f.ty = ty;
     f.tyT = 2.5 + Math.random() * 4.5;   // đổi độ sâu sau vài giây
+  }
+  // Nhịp bơi: lướt / lơ lửng / lao nhanh rồi nghỉ (env = hệ số tốc độ hiện tại)
+  function nextMode(f) {
+    const st = swimOf(f).style, go = f.mode !== 'go';
+    f.mode = go ? 'go' : 'rest';
+    if (st === 'glide') { f.modeT = go ? 4 + Math.random() * 5 : 1 + Math.random() * 1.5; f.envT = go ? 1 : 0.3; }
+    else if (st === 'hover') { f.modeT = go ? 1.5 + Math.random() * 2 : 1.5 + Math.random() * 2.5; f.envT = go ? 1.3 : 0.1; }
+    else if (st === 'burst') { f.modeT = go ? 0.6 + Math.random() * 1.0 : 1.2 + Math.random() * 2.2; f.envT = go ? 2 : 0.08; }
+    else { f.modeT = 6; f.envT = 1; f.mode = 'go'; }
   }
   function syncFish() {
     while (fish.length < S.owned.length) {
@@ -2653,11 +2713,11 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
       fish.push({
         id, idx: fish.length,
         x: b.x0 + Math.random() * (b.x1 - b.x0),
-        baseY: b.y0 + Math.random() * (b.y1 - b.y0),
+        baseY: (() => { const z = (SWIM[id] || SWIM_DEFAULT).zone, span = (b.y1 + BAND_EXTRA) - b.y0; return b.y0 + span * (z[0] + Math.random() * (z[1] - z[0])); })(),
         dir, face: dir,
-        sp: 22 + Math.random() * 28,
+        sp: (22 + Math.random() * 28) * (SWIM[id] || SWIM_DEFAULT).spd,
         phase: Math.random() * 10,
-        ty: 0, tyT: 0, vy: 0, tilt: 0, spd: 0.6, turnQ: 1, lastDir: dir
+        ty: 0, tyT: 0, vy: 0, tilt: 0, spd: 0.6, turnQ: 1, lastDir: dir, mode: Math.random() < 0.5 ? 'go' : 'rest', modeT: Math.random() * 3, env: 1, envT: 1
       });
     }
   }
@@ -2811,7 +2871,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     const sp = fishSprite(f.id, sick, img, w, h);
     const spd = f.spd || 0.6;
     if (longFish && f.turnQ < 1) drawTurn(sp, w, h, f.turnQ);
-    else drawWavy(sp, w, h, 0.03 + 0.055 * Math.min(spd, 1.6), time * (4.5 + 4 * spd) + f.phase, (1 - Math.abs(f.face)) * 0.2 * f.dir);
+    else drawWavy(sp, w, h, (0.03 + 0.055 * Math.min(spd, 1.6)) * swimOf(f).wave, time * (4.5 + 4 * spd) + f.phase, (1 - Math.abs(f.face)) * 0.2 * f.dir);
     ctx.restore();
     // cá VIP: lấp lánh nhẹ
     if (t.vip && !sick) {
@@ -2839,6 +2899,9 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     for (const f of fish) {
       if (f.lastDir !== f.dir) { if (isLong(f) && f.turnQ >= 0.6) f.turnQ = 0; f.lastDir = f.dir; }
       if (f.turnQ < 1) f.turnQ = Math.min(1, f.turnQ + dt / 1.3);
+      f.modeT -= dt;
+      if (f.modeT <= 0) nextMode(f);
+      f.env += (f.envT - f.env) * Math.min(1, dt * 2.5);
       f.tilt += ((f.vy || 0) / 42 * 0.4 - f.tilt) * Math.min(1, dt * 4);   // mũi cá chúi lên hoặc xuống theo hướng bơi
       let tgt = null, bd = 1e9;
       for (const fd of food) { const d = Math.hypot(fd.x - f.x, fd.y - f.baseY); if (d < bd) { bd = d; tgt = fd; } }
@@ -2854,20 +2917,21 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
         }
         f.face += (f.dir - f.face) * Math.min(1, dt * 4);
         f.spd += (1.6 - f.spd) * Math.min(1, dt * 3);
+        f.env = Math.max(f.env, 1); f.modeT = Math.max(f.modeT, 1.5);
         continue;
       }
-      f.x += f.dir * f.sp * (S.sick.includes(f.idx) ? 0.4 : hungry ? 0.65 : 1) * (0.2 + 0.8 * f.turnQ) * dt;
+      f.x += f.dir * f.sp * (S.sick.includes(f.idx) ? 0.4 : hungry ? 0.65 : 1) * (0.2 + 0.8 * f.turnQ) * f.env * dt;
       if (f.x > b.x1) f.dir = -1;
       if (f.x < b.x0) f.dir = 1;
       // bơi lên xuống: chọn một độ sâu mới sau mỗi vài giây rồi lướt dần tới đó
       f.tyT -= dt;
       if (f.tyT <= 0 || !f.ty) pickDepth(f, b);
-      f.ty = clamp(f.ty, b.y0, b.y1);
-      const wantV = clamp((f.ty - f.baseY) * 0.7, -42, 42) * (S.sick.includes(f.idx) ? 0.4 : hungry ? 0.65 : 1);
+      f.ty = clamp(f.ty, b.y0, b.y1 + BAND_EXTRA);
+      const wantV = clamp((f.ty - f.baseY) * 0.7, -42, 42) * (S.sick.includes(f.idx) ? 0.4 : hungry ? 0.65 : 1) * Math.min(1, f.env);
       f.vy += (wantV - f.vy) * Math.min(1, dt * 1.6);
       f.baseY += f.vy * dt;
       f.face += (f.dir - f.face) * Math.min(1, dt * 4);
-      f.spd += ((S.sick.includes(f.idx) ? 0.4 : hungry ? 0.65 : 1) * f.sp / 40 - f.spd) * Math.min(1, dt * 3);
+      f.spd += ((S.sick.includes(f.idx) ? 0.4 : hungry ? 0.65 : 1) * f.sp / 40 * f.env - f.spd) * Math.min(1, dt * 3);
     }
     if (!cleanMode) { waste._t = (waste._t || 0) + dt; if (waste._t > 1) { waste._t = 0; syncWaste(); } }
     if (Math.random() < dt * 2) {
