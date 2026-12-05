@@ -96,6 +96,15 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 #stage.focusing.idle .hud-top{opacity:.55}
 #stage.is-fs.idle,#stage.is-fs.idle *{cursor:none}
 #stage.is-fs.idle .ui{opacity:0}
+/* Toàn màn hình: chỉ còn hồ cá. Chạm vào màn hình thì hiện dấu X thoát, 3 giây sau tự ẩn */
+#stage.is-fs .ui:not(.hud-bottom){opacity:0!important;pointer-events:none}
+#fsClose{display:none;position:absolute;z-index:6;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));
+  width:52px;height:52px;border-radius:16px;border:0;padding:0;place-items:center;cursor:pointer;
+  background:rgba(12,14,20,.86);transition:opacity .4s ease,transform .12s}
+#fsClose svg{width:26px;height:26px;stroke:rgba(255,255,255,.86);fill:none;stroke-width:2.4;stroke-linecap:round}
+#fsClose:active{transform:scale(.94)}
+#stage.is-fs #fsClose{display:grid}
+#stage.is-fs.idle #fsClose{opacity:0;pointer-events:none}
 #stage:fullscreen,#stage.pseudo-fs{border-radius:0;border:0;aspect-ratio:auto;width:100vw;height:100vh;height:100dvh}
 #stage.pseudo-fs{position:fixed;inset:0;z-index:999}
 #stage.is-fs{background:radial-gradient(ellipse at center,var(--fsbg) 0%,var(--bg) 75%)}
@@ -346,6 +355,11 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
   .item .own{font-size:11px;top:5px;right:5px}
   .item .btn.sm{min-height:34px;padding:5px 6px;font-size:13px}
   .pill.gems{display:flex}
+  /* Cửa hàng: thu nhỏ hồ và bỏ chỉ số để danh sách cá/đồ rộng hơn, dễ lướt */
+  body[data-tab="shop"] #stage:not(.is-fs){height:min(24dvh,calc(100vw - 28px))}
+  body[data-tab="shop"] .meters{display:none}
+  .panel .seg{padding:3px;margin-bottom:6px;border-radius:12px;gap:3px}
+  .panel .seg button{padding:5px 4px;font-size:13px;border-radius:9px}
 }
 @media (orientation:landscape) and (max-height:560px) and (max-width:1100px){
   .layout{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);grid-template-rows:minmax(0,1fr)}
@@ -441,6 +455,9 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
     <button class="iconbtn ui" id="fsBtn" aria-label="Toàn màn hình (F)" title="Toàn màn hình (F)">
       <svg class="i-enter" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       <svg class="i-exit" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+    </button>
+    <button id="fsClose" aria-label="Thoát toàn màn hình (F)" title="Thoát toàn màn hình (F)">
+      <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>
     </button>
     <div class="actbar ui">
       <button class="actbtn feed" id="feedBtn" aria-label="Cho cá ăn"><svg class="ic" viewBox="0 0 24 24"><use href="#i-food"/></svg>Cho ăn</button>
@@ -1600,6 +1617,7 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
     try { if (window.AndroidFS) window.AndroidFS.setImmersive(on); } catch (e) { /* không phải app Android */ }
     resizeCanvas();
     wakeIdle();
+    if (on) { clearTimeout(idleTimer); stage.classList.add('idle'); }   // vào toàn màn hình: chỉ thấy hồ, chạm mới hiện dấu X
   }
   async function enterFs() {
     // Trong app Android dùng chế độ phủ kín của chính app (WebView không hỗ trợ Fullscreen API)
@@ -1619,6 +1637,7 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
   }
   function toggleFs() { AU.sfx('whoosh'); isFs() ? exitFs() : enterFs(); }
   $('fsBtn').onclick = toggleFs;
+  $('fsClose').onclick = e => { e.stopPropagation(); AU.sfx('whoosh'); exitFs(); };
   $('enterFs').onclick = enterFs;
   document.addEventListener('fullscreenchange', syncFsClass);
   document.addEventListener('webkitfullscreenchange', syncFsClass);
@@ -2484,6 +2503,7 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
   document.querySelectorAll('.tabs button').forEach(b => {
     b.onclick = () => {
       document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x === b));
+      document.body.dataset.tab = b.dataset.tab;
       ['tasks', 'focus', 'tanks', 'shop', 'stash'].forEach(n =>
         document.getElementById('tab-' + n).classList.toggle('hidden', n !== b.dataset.tab));
     };
