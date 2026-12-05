@@ -2657,7 +2657,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
         dir, face: dir,
         sp: 22 + Math.random() * 28,
         phase: Math.random() * 10,
-        ty: 0, tyT: 0, vy: 0, tilt: 0
+        ty: 0, tyT: 0, vy: 0, tilt: 0, spd: 0.6
       });
     }
   }
@@ -2739,6 +2739,24 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     }
   }
 
+  // Cá uốn như thật: cắt ảnh thành nhiều lát dọc, đuôi lượn theo sóng, thân cong khi quay đầu
+  const wavy = document.createElement('canvas'), wctx = wavy.getContext('2d');
+  function drawWavy(sp, w, h, amp, ph, bend) {
+    const src = sp.cv, cw = src.width, ch = src.height, m = Math.ceil(ch * 0.22);
+    if (wavy.width < cw || wavy.height < ch + 2 * m) { wavy.width = Math.max(wavy.width, cw); wavy.height = Math.max(wavy.height, ch + 2 * m); }
+    wctx.clearRect(0, 0, wavy.width, wavy.height);
+    const N = Math.min(20, Math.max(8, Math.round(cw / 12)));
+    for (let i = 0; i < N; i++) {
+      const sx0 = Math.floor(i * cw / N), sx1 = i === N - 1 ? cw : Math.floor((i + 1) * cw / N);
+      const t = 1 - (i + 0.5) / N;                                  // 0 ở đầu, 1 ở đuôi (ảnh cá nhìn sang phải)
+      const dy = amp * ch * Math.pow(t, 1.5) * Math.sin(ph - t * 3.4) + bend * ch * t * t;
+      const sw = Math.min(sx1 - sx0 + 1, cw - sx0);
+      wctx.drawImage(src, sx0, 0, sw, ch, sx0, m + dy, sw, ch);
+    }
+    const k = (w + sp.pad * 2) / cw;
+    ctx.drawImage(wavy, 0, 0, cw, ch + 2 * m, -w / 2 - sp.pad, -h / 2 - sp.pad - m * k, cw * k, (ch + 2 * m) * k);
+  }
+
   function drawFish(f) {
     const t = FISH_TYPES[f.id], img = IMG[f.id];
     if (!ready(img)) return;
@@ -2749,13 +2767,14 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     ctx.save();
     ctx.translate(f.x, f.baseY + Math.sin(time * 0.8 + f.phase) * 10);
     // quay đầu mượt: face đi từ -1 đến 1
-    ctx.rotate(swim * 0.04 * f.dir + (f.tilt || 0) * f.face);
+    ctx.rotate(swim * 0.015 * f.dir + (f.tilt || 0) * f.face);
     ctx.scale(f.face * (1 + swim * 0.02), 1);
     // nước đục: cá mờ dần
     ctx.globalAlpha = clean < 30 ? 0.55 : 0.8 + 0.2 * (clean / 100);
     if (sick) ctx.globalAlpha *= 0.8;
     const sp = fishSprite(f.id, sick, img, w, h);
-    ctx.drawImage(sp.cv, -w / 2 - sp.pad, -h / 2 - sp.pad, w + sp.pad * 2, h + sp.pad * 2);
+    const spd = f.spd || 0.6;
+    drawWavy(sp, w, h, 0.03 + 0.055 * Math.min(spd, 1.6), time * (4.5 + 4 * spd) + f.phase, (1 - Math.abs(f.face)) * 0.2 * f.dir);
     ctx.restore();
     // cá VIP: lấp lánh nhẹ
     if (t.vip && !sick) {
@@ -2794,7 +2813,8 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
           AU.sfx('pop');
           save();
         }
-        f.face += (f.dir - f.face) * Math.min(1, dt * 6);
+        f.face += (f.dir - f.face) * Math.min(1, dt * 4);
+        f.spd += (1.6 - f.spd) * Math.min(1, dt * 3);
         continue;
       }
       f.x += f.dir * f.sp * (S.sick.includes(f.idx) ? 0.4 : hungry ? 0.65 : 1) * dt;
@@ -2807,7 +2827,8 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
       const wantV = clamp((f.ty - f.baseY) * 0.7, -42, 42) * (S.sick.includes(f.idx) ? 0.4 : hungry ? 0.65 : 1);
       f.vy += (wantV - f.vy) * Math.min(1, dt * 1.6);
       f.baseY += f.vy * dt;
-      f.face += (f.dir - f.face) * Math.min(1, dt * 6);
+      f.face += (f.dir - f.face) * Math.min(1, dt * 4);
+      f.spd += ((S.sick.includes(f.idx) ? 0.4 : hungry ? 0.65 : 1) * f.sp / 40 - f.spd) * Math.min(1, dt * 3);
     }
     if (!cleanMode) { waste._t = (waste._t || 0) + dt; if (waste._t > 1) { waste._t = 0; syncWaste(); } }
     if (Math.random() < dt * 2) {
