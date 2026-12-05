@@ -96,15 +96,8 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 #stage.focusing.idle .hud-top{opacity:.55}
 #stage.is-fs.idle,#stage.is-fs.idle *{cursor:none}
 #stage.is-fs.idle .ui{opacity:0}
-/* Toàn màn hình: chỉ còn hồ cá. Chạm vào màn hình thì hiện dấu X thoát, 3 giây sau tự ẩn */
+/* Toàn màn hình: chỉ còn hồ cá, không nút nào. Chạm hai lần để thoát */
 #stage.is-fs .ui:not(.hud-bottom){opacity:0!important;pointer-events:none}
-#fsClose{display:none;position:absolute;z-index:6;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));
-  width:52px;height:52px;border-radius:16px;border:0;padding:0;place-items:center;cursor:pointer;
-  background:rgba(12,14,20,.86);transition:opacity .4s ease,transform .12s}
-#fsClose svg{width:26px;height:26px;stroke:rgba(255,255,255,.86);fill:none;stroke-width:2.4;stroke-linecap:round}
-#fsClose:active{transform:scale(.94)}
-#stage.is-fs #fsClose{display:grid}
-#stage.is-fs.idle #fsClose{opacity:0;pointer-events:none}
 #stage:fullscreen,#stage.pseudo-fs{border-radius:0;border:0;aspect-ratio:auto;width:100vw;height:100vh;height:100dvh}
 #stage.pseudo-fs{position:fixed;inset:0;z-index:999}
 #stage.is-fs{background:radial-gradient(ellipse at center,var(--fsbg) 0%,var(--bg) 75%)}
@@ -325,7 +318,7 @@ input[type=range]{flex:1;height:30px;accent-color:var(--btn);cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---- MỘT MÀN HÌNH: trang không cuộn, hồ luôn ghim ở trên, bảng điều khiển cuộn riêng bên trong ---- */
-html,body{height:100%;overflow:hidden}
+html,body{height:100%;overflow:hidden;position:fixed;inset:0;width:100%}
 body{padding-bottom:0;min-height:0;overscroll-behavior:none}
 .app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
 header{flex:none;padding-top:8px;padding-bottom:8px}
@@ -361,6 +354,7 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
   .panel .seg{padding:3px;margin-bottom:6px;border-radius:12px;gap:3px}
   .panel .seg button{padding:5px 4px;font-size:13px;border-radius:9px}
 }
+
 @media (orientation:landscape) and (max-height:560px) and (max-width:1100px){
   .layout{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);grid-template-rows:minmax(0,1fr)}
   header{padding:4px 2px}
@@ -389,6 +383,34 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
 #decorBar{gap:6px;flex-wrap:wrap;padding:0 8px}
 #decorBar .actbtn{padding:7px 11px;font-size:12.5px}
 #decorBar .zoom{padding:7px 14px;font-size:17px;line-height:1}
+
+/* ---- Gọn: ba hồ một hàng, kho là lưới ô chạm, mục tuỳ chọn gập lại ---- */
+.panel>section{padding-top:0}
+.tank-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px;margin-bottom:8px}
+.tank{display:block;width:100%;padding:5px;text-align:center;color:inherit;font:inherit;cursor:pointer;border-radius:16px}
+.tank .thumb{max-width:none;flex:none;aspect-ratio:3/4;border-radius:11px}
+.tank .meta{display:block;margin-top:5px;text-align:center}
+.tank .nm{font-size:12.5px;line-height:1.15;min-height:2.3em;display:flex;align-items:center;justify-content:center}
+.tank .ds{font-size:11px;margin-top:0;color:var(--gold);font-weight:800}
+.tank .tick{position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#06210f;font-weight:900;font-size:15px}
+.stash-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:8px}
+.stile{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 3px 6px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:inherit;font:inherit;cursor:pointer;min-width:0}
+.stile:active{transform:scale(.95)}
+.stile[disabled]{opacity:.55;cursor:default}
+.stile img{width:100%;height:42px;object-fit:contain}
+.stile .nm{font-family:var(--font-h);font-weight:800;font-size:11px;line-height:1.1;text-align:center;overflow-wrap:anywhere}
+.stile .cnt{position:absolute;top:3px;right:4px;font-size:11px;color:var(--gold)}
+i.hint{font-style:normal;opacity:.8}
+details.more{margin:12px 0 0}
+details.more>summary{cursor:pointer;color:var(--muted);font:800 14px var(--font-h);padding:6px 2px;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:' ▾'}
+details.more[open]>summary::after{content:' ▴'}
+details.card.more{margin:4px 0 12px;padding:8px 14px}
+@media (max-width:959px) and (orientation:portrait){
+  body[data-tab="tanks"] #stage:not(.is-fs),body[data-tab="stash"] #stage:not(.is-fs){height:min(34dvh,calc(100vw - 28px))}
+  body[data-tab="tanks"] .meters,body[data-tab="stash"] .meters{display:none}
+}
 </style>
 </head>
 <body>
@@ -455,9 +477,6 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
     <button class="iconbtn ui" id="fsBtn" aria-label="Toàn màn hình (F)" title="Toàn màn hình (F)">
       <svg class="i-enter" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       <svg class="i-exit" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
-    </button>
-    <button id="fsClose" aria-label="Thoát toàn màn hình (F)" title="Thoát toàn màn hình (F)">
-      <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>
     </button>
     <div class="actbar ui">
       <button class="actbtn feed" id="feedBtn" aria-label="Cho cá ăn"><svg class="ic" viewBox="0 0 24 24"><use href="#i-food"/></svg>Cho ăn</button>
@@ -534,7 +553,6 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
       <input type="text" id="newTask" placeholder="Thêm nhiệm vụ mới..." maxlength="60" aria-label="Tên nhiệm vụ mới">
       <button class="btn" type="submit"><svg class="ic" viewBox="0 0 24 24"><use href="#i-plus"/></svg>Thêm</button>
     </form>
-    <p class="muted note">Mỗi nhiệm vụ làm được 1 lần mỗi ngày. Làm xong thì hồ sạch hơn và cây lớn lên.</p>
   </section>
 
   <!-- Khoá tập trung -->
@@ -553,10 +571,11 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
         <span class="c2"><svg class="ic" viewBox="0 0 24 24"><use href="#i-drop"/></svg>Nước +10%</span>
       </div>
       <button class="btn green block pulse" id="startFocus" style="font-size:19px;min-height:54px">Bắt đầu tập trung</button>
-      <label class="check"><input type="checkbox" id="autoFs" checked><span>Tự vào toàn màn hình khi bắt đầu</span></label>
-      <label class="check"><input type="checkbox" id="strict"><span>Chế độ đặt điện thoại xuống: rời app hơn 10 giây thì một con cá bị ốm</span></label>
-      <p class="muted" style="margin:10px 0 0">Mẹo: vào toàn màn hình, bạn vừa làm việc vừa ngắm cá bơi.</p>
-      <p class="muted" style="margin:6px 0 0">Trong lúc khoá bạn không mua được cá. Hồ chỉ hiện đồng hồ lớn, đừng mở gì khác.</p>
+      <details class="more">
+        <summary>Tuỳ chọn</summary>
+        <label class="check"><input type="checkbox" id="autoFs" checked><span>Tự vào toàn màn hình khi bắt đầu</span></label>
+        <label class="check"><input type="checkbox" id="strict"><span>Chế độ đặt điện thoại xuống: rời app hơn 10 giây thì một con cá bị ốm</span></label>
+      </details>
     </div>
     <div id="focusRun" class="card hidden">
       <p class="muted" style="margin-top:0;text-align:center">Hồ đang khoá. Làm việc của bạn đi, hồ sẽ đợi.</p>
@@ -566,8 +585,8 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
         <button class="btn red" id="cancelFocus">Huỷ sớm (-10% nước)</button>
       </div>
     </div>
-    <div class="card" id="soundCard">
-      <div class="sec" style="margin-top:0"><span>Âm thanh</span><small id="volTxt">60%</small></div>
+    <details class="card more" id="soundCard">
+      <summary>Âm thanh và ngôn ngữ <small id="volTxt">60%</small></summary>
       <div class="volrow">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>
         <input type="range" id="vol" min="0" max="100" step="5" aria-label="Âm lượng">
@@ -577,14 +596,12 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
       <label class="check"><input type="checkbox" id="sfxOpt" checked><span>Âm thanh nút bấm và nhận thưởng</span></label>
       <button class="btn ghost block" id="previewBtn">Nghe thử nhạc và tiếng hồ</button>
     <label class="check" style="margin-top:12px"><span>Language / Ngôn ngữ</span><select id="langSel" aria-label="Language" style="margin-left:auto;padding:6px 10px;border-radius:10px;background:var(--panel);color:var(--ink);border:2px solid var(--line);font:700 14px var(--font)"><option value="en">English</option><option value="vi">Tiếng Việt</option></select></label>
-    </div>
-    <p class="muted note">Đây là cam kết tự giác. Trình duyệt không chặn được ứng dụng khác.</p>
+    </details>
   </section>
 
   <!-- Giao diện hồ -->
   <section id="tab-tanks" class="hidden">
     <div id="tankList"></div>
-    <p class="muted note">Ba hồ đầu miễn phí, chọn thoải mái. Hồ VIP: bấm "Xem thử" để ngắm 10 giây trước khi mua.</p>
   </section>
 
   <!-- Cửa hàng -->
@@ -596,13 +613,9 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
     </div>
     <div id="sub-fish">
       <div id="shopList"></div>
-      <p class="muted note">Cá thường mua bằng xu kiếm từ nhiệm vụ và tập trung.
-        Cá hiếm mua bằng kim cương.
-        Cá VIP và hồ VIP mua một lần bằng tiền thật, giữ mãi, và khôi phục được khi đổi máy.</p>
     </div>
     <div id="sub-decor" class="hidden">
       <div id="decorList"></div>
-      <p class="muted note">Mua một món là dùng lại được nhiều lần. Kéo món đồ trong hồ để di chuyển, chụm hai ngón (hoặc nút + và −) để đổi kích thước, chạm vào để lật hoặc cất vào kho.</p>
     </div>
     <div id="sub-gems" class="hidden">
       <div id="gemList"></div>
@@ -713,7 +726,7 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
     '29.000đ': '$1.99', '49.000đ': '$2.99', '59.000đ': '$3.49', '79.000đ': '$4.99', '89.000đ': '$5.49', '99.000đ': '$5.99', '69.000đ': '$3.99',
     // ---- thanh trên, nút ----
     'Bật hoặc tắt âm thanh': 'Turn sound on or off', 'Chuỗi ngày hoạt động': 'Daily streak', 'Xu của bạn': 'Your coins', 'Hồ cá': 'Fish tank',
-    'Toàn màn hình (F)': 'Fullscreen (F)', 'Thoát toàn màn hình (F)': 'Exit fullscreen (F)',
+    'Chạm hai lần để thoát': 'Double-tap to exit', 'Tuỳ chọn': 'Options', 'Âm thanh và ngôn ngữ': 'Sound and language', 'Chạm để cất': 'Tap to stash', 'Chạm để thả': 'Tap to add', 'Chạm để đặt': 'Tap to place', 'Trong hồ': 'In tank', 'Kho cá': 'Stash', 'Toàn màn hình (F)': 'Fullscreen (F)', 'Thoát toàn màn hình (F)': 'Exit fullscreen (F)',
     'Cho ăn': 'Feed', 'Cho cá ăn': 'Feed the fish', 'Dọn hồ': 'Clean tank',
     'Đang tập trung': 'Focusing', 'Giữ để huỷ khoá sớm': 'Hold to cancel early', 'Giữ 2 giây để huỷ sớm': 'Hold 2 seconds to cancel', 'Tiếp tục': 'Continue',
     'Nước': 'Water', 'Cây': 'Plant', 'Cá': 'Fish', 'No': 'Fed',
@@ -1617,7 +1630,7 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
     try { if (window.AndroidFS) window.AndroidFS.setImmersive(on); } catch (e) { /* không phải app Android */ }
     resizeCanvas();
     wakeIdle();
-    if (on) { clearTimeout(idleTimer); stage.classList.add('idle'); }   // vào toàn màn hình: chỉ thấy hồ, chạm mới hiện dấu X
+    if (on) { clearTimeout(idleTimer); stage.classList.add('idle'); say('Chạm hai lần để thoát'); }   // chỉ thấy hồ
   }
   async function enterFs() {
     // Trong app Android dùng chế độ phủ kín của chính app (WebView không hỗ trợ Fullscreen API)
@@ -1637,7 +1650,15 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
   }
   function toggleFs() { AU.sfx('whoosh'); isFs() ? exitFs() : enterFs(); }
   $('fsBtn').onclick = toggleFs;
-  $('fsClose').onclick = e => { e.stopPropagation(); AU.sfx('whoosh'); exitFs(); };
+  // Toàn màn hình không có nút nào: chạm hai lần vào hồ để thoát
+  let lastTap = { t: 0, x: 0, y: 0 };
+  stage.addEventListener('pointerup', e => {
+    if (!isFs() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const now = Date.now();
+    if (now - lastTap.t < 380 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 50) {
+      lastTap.t = 0; AU.sfx('whoosh'); exitFs();
+    } else lastTap = { t: now, x: e.clientX, y: e.clientY };
+  });
   $('enterFs').onclick = enterFs;
   document.addEventListener('fullscreenchange', syncFsClass);
   document.addEventListener('webkitfullscreenchange', syncFsClass);
@@ -1979,27 +2000,22 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
   function renderTanks() {
     const box = $('tankList');
     box.innerHTML = '';
-    box.append(el('div', { class: 'sec' }, el('span', null, 'Giao diện hồ'), el('small', null, HIDE_SOON && !canBuyVip('tank', 'nui') ? '3 miễn phí' : '3 miễn phí · 1 VIP')));
     const grid = el('div', { class: 'tank-grid' });
     Object.keys(TANKS).forEach(id => {
       const t = TANKS[id];
-      if (HIDE_SOON && t.vip && !canBuyVip('tank', id) && !S.vipTanks.includes(id)) return;
+      if (t.vip && !canBuyVip('tank', id) && !S.vipTanks.includes(id)) return;
       const owned = !t.vip || S.vipTanks.includes(id);
       const using = S.tank === id;
       const thumb = el('div', { class: 'thumb' }, el('img', { src: 'assets/' + t.bg, alt: t.name, loading: 'lazy' }));
       if (t.vip) thumb.append(el('div', { class: 'tag' }, icon('crown'), 'VIP'));
-      const acts = el('div', { class: 'acts' });
-      if (using) acts.append(el('button', { class: 'btn green sm', disabled: true }, 'Đang dùng'));
-      else if (owned) acts.append(el('button', { class: 'btn sm', onclick: () => chooseTank(id) }, 'Chọn hồ này'));
-      else {
-        acts.append(el('button', { class: 'btn ghost sm', onclick: () => previewTankFor(id) }, previewTank === id ? 'Đang xem thử' : 'Xem thử'));
-        acts.append(el('button', { class: 'btn gold sm', disabled: !canBuyVip('tank', id) || IAP.busy, onclick: () => buyTank(id) }, canBuyVip('tank', id) ? el('span', { class: 'price' }, icon('crown'), vipPrice('tank', id, t.priceText)) : el('span', null, 'Sắp ra mắt')));
-      }
-      grid.append(el('div', { class: 'tank' + (t.vip ? ' vip' : '') + (using ? ' using' : '') },
-        thumb,
-        el('div', { class: 'meta' },
-          el('div', null, el('div', { class: 'nm' }, t.name), el('div', { class: 'ds' }, t.desc)),
-          acts)));
+      if (using) thumb.append(el('div', { class: 'tick' }, '✓'));
+      const meta = el('div', { class: 'meta' }, el('div', { class: 'nm' }, t.name));
+      if (!owned) meta.append(el('div', { class: 'ds' }, canBuyVip('tank', id) ? vipPrice('tank', id, t.priceText) : 'Sắp ra mắt'));
+      // Chạm vào hồ: hồ của mình thì dùng ngay; hồ VIP chưa mua thì xem thử, chạm lần nữa để mua
+      const act = owned ? () => chooseTank(id)
+        : previewTank === id && canBuyVip('tank', id) && !IAP.busy ? () => buyTank(id)
+        : () => previewTankFor(id);
+      grid.append(el('button', { class: 'tank' + (t.vip ? ' vip' : '') + (using ? ' using' : ''), type: 'button', 'aria-label': t.name, onclick: act }, thumb, meta));
     });
     box.append(grid);
   }
@@ -2273,36 +2289,44 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
     S.stash.splice(i, 1); S.owned.push(id); syncFish();
     AU.sfx('pop'); burstSparkles(14); save(); renderAll(); say(`Đã thả ${FISH_TYPES[id].name} vào hồ.`);
   }
-  function stashRow(img, name, sub, btns) {
-    return el('div', { class: 'stash-row' }, el('img', { src: img, alt: name, loading: 'lazy' }),
-      el('div', { class: 'nm' }, name, el('small', null, sub)), ...btns);
+  const hintTitle = (title, n, hint) => el('div', { class: 'sec' }, el('span', null, title), el('small', null, n + ' · ', el('i', { class: 'hint' }, hint)));
+  function stashTile(img, name, n, onclick, disabled) {
+    return el('button', { class: 'stile', type: 'button', disabled: !!disabled, onclick },
+      el('img', { src: img, alt: name, loading: 'lazy' }),
+      el('div', { class: 'nm' }, name),
+      el('b', { class: 'cnt' }, n > 1 ? '×' + n : ''));
   }
   function renderStash() {
     const box = $('stashList');
     box.innerHTML = '';
     const count = ids => ids.reduce((m, id) => (m[id] = (m[id] || 0) + 1, m), {});
     const inTank = count(S.owned), inStash = count(S.stash);
-    box.append(secTitle('Cá trong kho', String(S.stash.length)));
-    if (!S.stash.length) box.append(el('p', { class: 'muted note' }, 'Kho trống. Cá cất vào kho không bơi trong hồ và không cần ăn.'));
-    Object.keys(inStash).forEach(id => {
-      const t = FISH_TYPES[id];
-      box.append(stashRow('assets/ca/' + t.img + '.webp', t.name.replace(' VIP', ''), '×' + inStash[id],
-        [el('button', { class: 'btn green sm', disabled: !!S.focus, onclick: () => fishToTank(id) }, 'Thả vào hồ')]));
-    });
-    box.append(secTitle('Cá đang trong hồ', `${S.owned.length}/${MAX_FISH}`));
+    // Chạm một con cá để chuyển qua lại giữa hồ và kho
+    box.append(hintTitle('Cá đang trong hồ', `${S.owned.length}/${MAX_FISH}`, 'Chạm để cất'));
+    const g1 = el('div', { class: 'stash-grid' });
     Object.keys(inTank).forEach(id => {
       const t = FISH_TYPES[id];
-      box.append(stashRow('assets/ca/' + t.img + '.webp', t.name.replace(' VIP', ''), '×' + inTank[id],
-        [el('button', { class: 'btn ghost sm', disabled: !!S.focus || S.owned.length <= 1, onclick: () => fishToStash(id) }, 'Cất vào kho')]));
+      g1.append(stashTile('assets/ca/' + t.img + '.webp', t.name.replace(' VIP', ''), inTank[id], () => fishToStash(id), S.focus || S.owned.length <= 1));
     });
-    box.append(secTitle('Đồ trang trí đã mua', `${S.decor.length}/${MAX_DECOR} trong hồ`));
-    if (!S.decorOwned.length) box.append(el('p', { class: 'muted note' }, 'Chưa có đồ nào. Vào Cửa hàng, mục Trang trí để mua.'));
-    S.decorOwned.forEach(id => {
-      const d = DECOR[id], n = S.decor.filter(p => p.id === id).length;
-      box.append(stashRow('assets/decor/' + id + '.webp', d.name, n ? `${n} trong hồ` : 'Đang trong kho',
-        [el('button', { class: 'btn green sm', disabled: !!S.focus, onclick: () => placeDecor(id) }, 'Đặt vào hồ')]));
-    });
-    box.append(el('p', { class: 'muted note' }, 'Món trang trí mua một lần dùng lại nhiều lần. Chạm món trong hồ rồi bấm "Cất vào kho" để gỡ ra.'));
+    box.append(g1);
+    if (S.stash.length) {
+      box.append(hintTitle('Cá trong kho', String(S.stash.length), 'Chạm để thả'));
+      const g2 = el('div', { class: 'stash-grid' });
+      Object.keys(inStash).forEach(id => {
+        const t = FISH_TYPES[id];
+        g2.append(stashTile('assets/ca/' + t.img + '.webp', t.name.replace(' VIP', ''), inStash[id], () => fishToTank(id), S.focus));
+      });
+      box.append(g2);
+    }
+    if (S.decorOwned.length) {
+      box.append(hintTitle('Đồ trang trí đã mua', `${S.decor.length}/${MAX_DECOR}`, 'Chạm để đặt'));
+      const g3 = el('div', { class: 'stash-grid' });
+      S.decorOwned.forEach(id => {
+        const d = DECOR[id], n = S.decor.filter(p => p.id === id).length;
+        g3.append(stashTile('assets/decor/' + id + '.webp', d.name, n, () => placeDecor(id), S.focus));
+      });
+      box.append(g3);
+    }
   }
 
   // ---------- Trang trí hồ cát trống ----------
