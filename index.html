@@ -2657,7 +2657,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
         dir, face: dir,
         sp: 22 + Math.random() * 28,
         phase: Math.random() * 10,
-        ty: 0, tyT: 0, vy: 0, tilt: 0, spd: 0.6
+        ty: 0, tyT: 0, vy: 0, tilt: 0, spd: 0.6, turnQ: 1, lastDir: dir
       });
     }
   }
@@ -2757,6 +2757,41 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     ctx.drawImage(wavy, 0, 0, cw, ch + 2 * m, -w / 2 - sp.pad, -h / 2 - sp.pad - m * k, cw * k, (ch + 2 * m) * k);
   }
 
+  // Cá thân dài (chạch, cá rồng...): quay đầu kiểu rắn, đầu vòng sang hướng mới trước, thân và đuôi uốn theo sau
+  const isLong = f => { const im = IMG[f.id]; return ready(im) && im.naturalWidth / im.naturalHeight > 2.9; };
+  const turnCv = document.createElement('canvas'), tctx = turnCv.getContext('2d');
+  function drawTurn(sp, w, h, q) {
+    const src = sp.cv, cw = src.width, ch = src.height;
+    const SW = Math.ceil(cw + ch * 2), SH = Math.ceil(cw * 0.9 + ch * 2);
+    if (turnCv.width < SW || turnCv.height < SH) { turnCv.width = Math.max(turnCv.width, SW); turnCv.height = Math.max(turnCv.height, SH); }
+    tctx.setTransform(1, 0, 0, 1, 0, 0);
+    tctx.clearRect(0, 0, turnCv.width, turnCv.height);
+    const N = Math.min(30, Math.max(12, Math.round(cw / 9))), LAG = 0.9;
+    const P = [], A = [], R = [];
+    let x = 0, y = 0, prevW = 0;
+    for (let i = 0; i < N; i++) {
+      const sx1 = cw - Math.round(i * cw / N), sx0 = cw - Math.round((i + 1) * cw / N);   // ảnh cá nhìn sang phải: đầu ở bên phải
+      const sw = sx1 - sx0, st = (i + 0.5) / N;
+      const a = Math.max(0, Math.min(1, q * (1 + LAG) - LAG * st)), e = a * a * (3 - 2 * a);
+      const phi = Math.PI * (1 - e);
+      if (i > 0) { const step = (prevW + sw) / 2; x -= Math.cos(phi) * step; y -= Math.sin(phi) * step; }
+      prevW = sw;
+      P.push([x, y]); A.push(phi); R.push([sx0, sx1]);
+    }
+    const mid = P[N >> 1];
+    for (let i = 0; i < N; i++) {
+      const phi = A[i], sx0 = Math.max(0, R[i][0] - 1), sw = R[i][1] - sx0;
+      tctx.setTransform(1, 0, 0, 1, 0, 0);
+      tctx.translate(SW / 2 + P[i][0] - mid[0], SH / 2 + P[i][1] - mid[1]);
+      tctx.rotate(phi);
+      tctx.scale(1, Math.max(-1, Math.min(1, Math.cos(phi) * 2.2)));   // lăn bụng mượt khi đầu hướng xuống
+      tctx.drawImage(src, sx0, 0, sw, ch, -sw / 2, -ch / 2, sw, ch);
+    }
+    tctx.setTransform(1, 0, 0, 1, 0, 0);
+    const k = (w + sp.pad * 2) / cw;
+    ctx.drawImage(turnCv, 0, 0, SW, SH, -SW * k / 2, -SH * k / 2, SW * k, SH * k);
+  }
+
   function drawFish(f) {
     const t = FISH_TYPES[f.id], img = IMG[f.id];
     if (!ready(img)) return;
@@ -2767,14 +2802,16 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     ctx.save();
     ctx.translate(f.x, f.baseY + Math.sin(time * 0.8 + f.phase) * 10);
     // quay đầu mượt: face đi từ -1 đến 1
-    ctx.rotate(swim * 0.015 * f.dir + (f.tilt || 0) * f.face);
-    ctx.scale(f.face * (1 + swim * 0.02), 1);
+    ctx.rotate(swim * 0.015 * f.dir + (f.tilt || 0) * (isLong(f) ? f.dir : f.face));
+    const longFish = isLong(f), fc = longFish ? f.dir : f.face;
+    ctx.scale(fc * (1 + swim * 0.02), 1);
     // nước đục: cá mờ dần
     ctx.globalAlpha = clean < 30 ? 0.55 : 0.8 + 0.2 * (clean / 100);
     if (sick) ctx.globalAlpha *= 0.8;
     const sp = fishSprite(f.id, sick, img, w, h);
     const spd = f.spd || 0.6;
-    drawWavy(sp, w, h, 0.03 + 0.055 * Math.min(spd, 1.6), time * (4.5 + 4 * spd) + f.phase, (1 - Math.abs(f.face)) * 0.2 * f.dir);
+    if (longFish && f.turnQ < 1) drawTurn(sp, w, h, f.turnQ);
+    else drawWavy(sp, w, h, 0.03 + 0.055 * Math.min(spd, 1.6), time * (4.5 + 4 * spd) + f.phase, (1 - Math.abs(f.face)) * 0.2 * f.dir);
     ctx.restore();
     // cá VIP: lấp lánh nhẹ
     if (t.vip && !sick) {
@@ -2800,11 +2837,13 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     if (food.length < before) { setClean(curClean() - 1.5 * (before - food.length)); }
     const hungry = curFed() < 25;
     for (const f of fish) {
+      if (f.lastDir !== f.dir) { if (isLong(f) && f.turnQ >= 0.6) f.turnQ = 0; f.lastDir = f.dir; }
+      if (f.turnQ < 1) f.turnQ = Math.min(1, f.turnQ + dt / 1.3);
       f.tilt += ((f.vy || 0) / 42 * 0.4 - f.tilt) * Math.min(1, dt * 4);   // mũi cá chúi lên hoặc xuống theo hướng bơi
       let tgt = null, bd = 1e9;
       for (const fd of food) { const d = Math.hypot(fd.x - f.x, fd.y - f.baseY); if (d < bd) { bd = d; tgt = fd; } }
       if (tgt) {
-        f.dir = tgt.x >= f.x ? 1 : -1;
+        if (!isLong(f) || Math.abs(tgt.x - f.x) > 16) f.dir = tgt.x >= f.x ? 1 : -1;
         f.x += f.dir * Math.min(90, Math.abs(tgt.x - f.x) * 3 + 20) * dt;
         const oy = f.baseY; f.baseY += (tgt.y - f.baseY) * Math.min(1, dt * 2.5); f.vy = (f.baseY - oy) / Math.max(dt, 0.001);
         if (bd < 26) {
@@ -2817,7 +2856,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
         f.spd += (1.6 - f.spd) * Math.min(1, dt * 3);
         continue;
       }
-      f.x += f.dir * f.sp * (S.sick.includes(f.idx) ? 0.4 : hungry ? 0.65 : 1) * dt;
+      f.x += f.dir * f.sp * (S.sick.includes(f.idx) ? 0.4 : hungry ? 0.65 : 1) * (0.2 + 0.8 * f.turnQ) * dt;
       if (f.x > b.x1) f.dir = -1;
       if (f.x < b.x0) f.dir = 1;
       // bơi lên xuống: chọn một độ sâu mới sau mỗi vài giây rồi lướt dần tới đó
