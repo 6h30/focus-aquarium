@@ -2618,6 +2618,13 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   window.addEventListener('resize', resizeCanvas);
   window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 200));
 
+  // Cá sống sát đáy chỉ lượn ở dải thấp; các cá khác bơi lên xuống khắp hồ
+  const BOTTOM_FISH = ['kuhli_loach', 'panda_cory', 'fire_goby', 'mandarin_dragonet'];
+  function pickDepth(f, b) {
+    const lo = BOTTOM_FISH.includes(f.id) ? b.y0 + (b.y1 - b.y0) * 0.65 : b.y0;
+    f.ty = lo + Math.random() * (b.y1 - lo);
+    f.tyT = 2.5 + Math.random() * 4.5;   // đổi độ sâu sau vài giây
+  }
   function syncFish() {
     while (fish.length < S.owned.length) {
       const id = S.owned[fish.length];
@@ -2629,7 +2636,8 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
         baseY: b.y0 + Math.random() * (b.y1 - b.y0),
         dir, face: dir,
         sp: 22 + Math.random() * 28,
-        phase: Math.random() * 10
+        phase: Math.random() * 10,
+        ty: 0, tyT: 0, vy: 0, tilt: 0
       });
     }
   }
@@ -2721,7 +2729,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     ctx.save();
     ctx.translate(f.x, f.baseY + Math.sin(time * 0.8 + f.phase) * 10);
     // quay đầu mượt: face đi từ -1 đến 1
-    ctx.rotate(swim * 0.04 * f.dir);
+    ctx.rotate(swim * 0.04 * f.dir + (f.tilt || 0) * f.face);
     ctx.scale(f.face * (1 + swim * 0.02), 1);
     // nước đục: cá mờ dần
     ctx.globalAlpha = clean < 30 ? 0.55 : 0.8 + 0.2 * (clean / 100);
@@ -2753,12 +2761,13 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     if (food.length < before) { setClean(curClean() - 1.5 * (before - food.length)); }
     const hungry = curFed() < 25;
     for (const f of fish) {
+      f.tilt += ((f.vy || 0) / 42 * 0.4 - f.tilt) * Math.min(1, dt * 4);   // mũi cá chúi lên hoặc xuống theo hướng bơi
       let tgt = null, bd = 1e9;
       for (const fd of food) { const d = Math.hypot(fd.x - f.x, fd.y - f.baseY); if (d < bd) { bd = d; tgt = fd; } }
       if (tgt) {
         f.dir = tgt.x >= f.x ? 1 : -1;
         f.x += f.dir * Math.min(90, Math.abs(tgt.x - f.x) * 3 + 20) * dt;
-        f.baseY += (tgt.y - f.baseY) * Math.min(1, dt * 2.5);
+        const oy = f.baseY; f.baseY += (tgt.y - f.baseY) * Math.min(1, dt * 2.5); f.vy = (f.baseY - oy) / Math.max(dt, 0.001);
         if (bd < 26) {
           food.splice(food.indexOf(tgt), 1);
           setFed(curFed() + 3.5);
@@ -2771,7 +2780,13 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
       f.x += f.dir * f.sp * (S.sick.includes(f.idx) ? 0.4 : hungry ? 0.65 : 1) * dt;
       if (f.x > b.x1) f.dir = -1;
       if (f.x < b.x0) f.dir = 1;
-      f.baseY += (clamp(f.baseY, b.y0, b.y1) - f.baseY) * Math.min(1, dt * 2);
+      // bơi lên xuống: chọn một độ sâu mới sau mỗi vài giây rồi lướt dần tới đó
+      f.tyT -= dt;
+      if (f.tyT <= 0 || !f.ty) pickDepth(f, b);
+      f.ty = clamp(f.ty, b.y0, b.y1);
+      const wantV = clamp((f.ty - f.baseY) * 0.7, -42, 42) * (S.sick.includes(f.idx) ? 0.4 : hungry ? 0.65 : 1);
+      f.vy += (wantV - f.vy) * Math.min(1, dt * 1.6);
+      f.baseY += f.vy * dt;
       f.face += (f.dir - f.face) * Math.min(1, dt * 6);
     }
     if (!cleanMode) { waste._t = (waste._t || 0) + dt; if (waste._t > 1) { waste._t = 0; syncWaste(); } }
