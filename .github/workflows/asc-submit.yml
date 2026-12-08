@@ -1,0 +1,49 @@
+name: ASC submit version
+
+# Creates the App Store version for an uploaded build and sends it to App Review,
+# using the same repository secrets as the iOS release workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, e.g. 1.0.2"
+        required: true
+      build:
+        description: "Build number already uploaded"
+        required: true
+      notes_en:
+        description: "What's New (English)"
+        required: true
+      notes_vi:
+        description: "What's New (Vietnamese, only used if that language exists)"
+        required: true
+      submit:
+        description: "Send to App Review"
+        type: boolean
+        default: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare the key
+        env:
+          P: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          printf '%s' "$P" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/AuthKey.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
+      - name: Create version and submit
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APP_ID: "6842006490"
+          VERSION: ${{ inputs.version }}
+          BUILD: ${{ inputs.build }}
+          NOTES_EN: ${{ inputs.notes_en }}
+          NOTES_VI: ${{ inputs.notes_vi }}
+          SUBMIT: ${{ inputs.submit }}
+        run: node .github/scripts/asc-submit.mjs
