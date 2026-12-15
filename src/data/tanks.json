@@ -1,0 +1,9 @@
+{
+  "rung": {"name":"Rừng Amazon","desc":"Rêu, dương xỉ và lũa cổ","vip":false,"bg":"ho/rung.webp","plants":"ho/rung_cay.webp"},
+  "sacmau": {"name":"Vườn sắc màu","desc":"Thảm cây đỏ hồng rực rỡ","vip":false,"bg":"ho/sacmau.webp","plants":"ho/sacmau_cay.webp"},
+  "trong": {"name":"Hồ cát trống","desc":"Tự trang trí theo ý bạn","vip":false,"bg":"ho/trong.webp","plants":"","decor":true},
+  "nui": {"name":"Núi đá hoàng hôn","desc":"Đá Iwagumi dưới nắng vàng","vip":true,"bg":"ho/nui.webp","plants":"ho/nui_cay.webp","priceText":"69.000đ"},
+  "den": {"name":"Đền cổ chìm","desc":"Vòm đá phủ rêu dưới nắng vàng","gem":true,"price":120,"bg":"ho/den.webp","plants":"ho/den_cay.webp"},
+  "ran": {"name":"Rạn tử tinh","desc":"San hô tím trên cát trắng","gem":true,"price":120,"bg":"ho/ran_tu_tinh.webp","plants":""},
+  "vom": {"name":"Vòm cổ thụ","desc":"Rễ cổ thụ cong trên lối cát","gem":true,"price":120,"bg":"ho/vom_co_thu.webp","plants":""}
+}
