@@ -560,6 +560,8 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   <!-- Khoá tập trung -->
   <section id="tab-focus" class="hidden">
     <div id="focusSetup" class="card">
+      <div class="sec" style="margin:0 2px 6px"><span>Mục tiêu hôm nay</span><small id="goalTxt">0/25 phút</small></div>
+      <div class="bar" style="margin-bottom:12px"><i id="goalBar" style="width:0"></i></div>
       <div class="durs" id="focusChips">
         <button class="dur" data-min="15"><b>15</b><span>phút</span></button>
         <button class="dur active" data-min="25"><b>25</b><span>phút</span></button>
@@ -568,9 +570,10 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
         <button class="dur" data-min="90"><b>90</b><span>phút</span></button>
       </div>
       <div class="rewardbox">
-        <span class="c1"><svg class="ic" viewBox="0 0 24 24"><use href="#i-coin"/></svg>+<b id="rwCoins">5</b> xu</span>
+        <span class="c1"><svg class="ic" viewBox="0 0 24 24"><use href="#i-coin"/></svg>+<b id="rwCoins">6</b> xu</span>
         <span class="c2"><svg class="ic" viewBox="0 0 24 24"><use href="#i-drop"/></svg>Nước +10%</span>
       </div>
+      <button class="btn block ghost" id="statsBtn" style="margin-top:8px">Thống kê</button>
       <button class="btn green block pulse" id="startFocus" style="font-size:19px;min-height:54px">Bắt đầu tập trung</button>
     </div>
     <div id="focusRun" class="card hidden">
@@ -583,6 +586,8 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     </div>
     <details class="card more" id="soundCard">
       <summary>Tuỳ chọn</summary>
+      <label class="check"><span>Mục tiêu mỗi ngày</span>
+        <select id="goalSel" aria-label="Mục tiêu mỗi ngày"><option value="15">15 phút</option><option value="25">25 phút</option><option value="45">45 phút</option><option value="60">60 phút</option><option value="90">90 phút</option><option value="120">120 phút</option></select></label>
       <label class="check"><input type="checkbox" id="autoFs" checked><span>Tự vào toàn màn hình khi bắt đầu</span></label>
       <label class="check"><input type="checkbox" id="strict"><span>Chế độ đặt điện thoại xuống: rời app hơn 10 giây thì một con cá bị ốm</span></label>
       <div class="sec" style="margin:10px 2px 4px"><span>Âm thanh</span><small id="volTxt">60%</small></div>
@@ -761,6 +766,10 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     'Tặng bạn 30 xu để chọn con cá mình thích trong cửa hàng.': 'Here are 30 coins to pick a fish you like in the shop.',
     'Mỗi ngày mở hồ đều có quà trong 3 ngày đầu.': 'Open your tank every day for a gift during the first 3 days.',
     'Nhận quà': 'Claim gift', 'Đã nhận quà.': 'Gift claimed.', 'Xem hồ của bạn nhé!': 'Go take a look at your tank!',
+    'Mục tiêu hôm nay': "Today's goal", 'Mục tiêu mỗi ngày': 'Daily goal', 'Thống kê': 'Stats', 'Thống kê tập trung': 'Focus stats', 'Đóng': 'Close',
+    'Hôm nay': 'Today', '7 ngày qua': 'Last 7 days', 'Ngày tốt nhất': 'Best day', 'Tổng phiên xong': 'Sessions completed', 'Tỉ lệ hoàn thành': 'Completion rate',
+    'Tổng thời gian': 'Total time', 'Đạt mục tiêu ngày!': 'Daily goal reached!', 'Giỏi quá': 'Well done',
+    'Đã xong! Hôm nay bạn nhận đủ xu từ nhiệm vụ rồi, mai tiếp nhé.': "Done! You've earned all task coins for today. More tomorrow.",
     'Hoàn thành phiên tập trung': 'Focus session complete', 'Tuyệt!': 'Awesome!',
     'Thời gian tập trung': 'Focus time', 'Xu nhận được': 'Coins earned', 'Nước hồ': 'Tank water', 'Cây thuỷ sinh': 'Aquatic plants',
     'Chuỗi ngày': 'Streak', 'Cá khoẻ lại': 'Fish recovered', 'Lv 5 (tối đa)': 'Lv 5 (max)',
@@ -829,6 +838,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
       return (m[1] ? 'Locked · ' : '') + 'Water ' + m[2] + '% clean · Fed ' + m[3] + '% · Plants Lv ' + m[4] + ' · ' + pl(m[5], 'fish', 'fish') + (m[6] ? ' · ' + m[6] + ' sick' : '');
     }],
     [/^(\d+) ốm$/, function (m) { return m[1] + ' sick'; }],
+    [/^(\d+)\/(\d+) phút$/, function (m) { return m[1] + '/' + m[2] + ' min'; }],
     [/^(\d+) phút$/, function (m) { return m[1] + ' min'; }],
     [/^(\d+) ngày$/, function (m) { return pl(m[1], 'day', 'days'); }],
     [/^(\d+) con$/, function (m) { return pl(m[1], 'fish', 'fish'); }],
@@ -1031,7 +1041,10 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
       adDay: '', adN: 0, adAt: 0,   // lượt xem quảng cáo thưởng trong ngày
       decorOwned: [],    // đồ trang trí đã mua (dùng lại nhiều lần)
       decor: [],         // đồ đang đặt trong hồ cát trống: { uid, id, x, y, flip, layer, s }
-      stash: []          // cá cất trong kho (không ở trong hồ)
+      stash: [],         // cá cất trong kho (không ở trong hồ)
+      sessions: [],      // nhật ký phiên tập trung: { d: ngày, t: giờ bắt đầu, m: phút đặt, a: phút thực, ok: 1/0 } (tối đa 500)
+      goalMin: 25,       // mục tiêu phút tập trung mỗi ngày
+      rewardDay: '', rewardN: 0   // số việc nhận xu trong ngày (giới hạn chống lạm dụng)
     };
   }
 
@@ -1069,6 +1082,10 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
         st.stash = (Array.isArray(st.stash) ? st.stash : []).map(id => LEGACY[id] || id).filter(id => FISH_TYPES[id]).slice(0, 60);
         st.decor = (Array.isArray(st.decor) ? st.decor : []).filter(p => p && DECOR[p.id] && Number.isFinite(p.x) && Number.isFinite(p.y)).slice(0, MAX_DECOR)
           .map(p => ({ uid: String(p.uid || Math.random().toString(36).slice(2)), id: p.id, x: clamp(p.x, 0, W), y: clamp(p.y, 300, H), flip: !!p.flip, layer: p.layer === 'back' ? 'back' : 'front', s: Number.isFinite(p.s) ? clamp(p.s, 0.35, 2.6) : 1 }));
+        st.sessions = (Array.isArray(st.sessions) ? st.sessions : []).filter(x => x && typeof x.d === 'string' && Number.isFinite(x.m) && Number.isFinite(x.a)).slice(-500)
+          .map(x => ({ d: x.d, t: Number.isFinite(x.t) ? x.t : 0, m: x.m, a: x.a, ok: x.ok ? 1 : 0 }));
+        st.goalMin = Number.isFinite(st.goalMin) ? clamp(Math.round(st.goalMin), 5, 600) : 25;
+        if (typeof st.rewardDay !== 'string' || !Number.isFinite(st.rewardN)) { st.rewardDay = ''; st.rewardN = 0; }
         return st;
       }
     } catch (e) {
@@ -1713,12 +1730,55 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   });
   window.addEventListener('beforeunload', e => { if (S.focus) { e.preventDefault(); e.returnValue = ''; } });
 
+  // ---------- Nhật ký phiên, mục tiêu ngày, thưởng ----------
+  const MAX_TASK_REWARDS = 8;                         // số việc nhận xu mỗi ngày
+  const focusReward = m => Math.round(m / 4);         // 25 phút = 6 xu
+  function logSession(m, a, ok) {
+    S.sessions.push({ d: todayKey(), t: Date.now(), m, a: Math.max(0, Math.round(a)), ok: ok ? 1 : 0 });
+    if (S.sessions.length > 500) S.sessions = S.sessions.slice(-500);
+  }
+  function dayKeyOffset(n) { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function minutesOn(key) { return S.sessions.reduce((s, x) => s + (x.d === key && x.ok ? x.m : 0), 0); }
+  function renderGoal() {
+    const have = minutesOn(todayKey()), goal = S.goalMin;
+    $('goalTxt').textContent = `${have}/${goal} phút`;
+    $('goalBar').style.width = Math.min(100, have / goal * 100) + '%';
+    $('goalSel').value = String(goal);
+  }
+  function showStats() {
+    const ok = S.sessions.filter(x => x.ok), all = S.sessions.length;
+    let week = 0, best = 0;
+    for (let i = 0; i < 7; i++) week += minutesOn(dayKeyOffset(i));
+    const perDay = {};
+    ok.forEach(x => { perDay[x.d] = (perDay[x.d] || 0) + x.m; });
+    Object.keys(perDay).forEach(k => { best = Math.max(best, perDay[k]); });
+    const rows = [
+      ['Hôm nay', `${minutesOn(todayKey())} phút`],
+      ['7 ngày qua', `${week} phút`],
+      ['Ngày tốt nhất', `${best} phút`],
+      ['Tổng phiên xong', `${ok.length}`],
+      ['Tỉ lệ hoàn thành', all ? `${Math.round(ok.length / all * 100)}%` : '–'],
+      ['Chuỗi ngày', `${streakShown()} ngày`],
+      ['Tổng thời gian', `${S.focusMin} phút`]
+    ];
+    showModal('Thống kê tập trung', rows, 'Đóng');
+  }
+  $('statsBtn').onclick = showStats;
+  $('goalSel').onchange = () => { S.goalMin = parseInt($('goalSel').value, 10) || 25; save(); renderGoal(); };
+
   // ---------- Nhiệm vụ ----------
   function completeTask(id) {
     const task = S.tasks.find(t => t.id === id);
     if (!task || S.done[id] === todayKey()) return;
     S.done[id] = todayKey();
     S.totalDone++;
+    if (S.rewardDay !== todayKey()) { S.rewardDay = todayKey(); S.rewardN = 0; }
+    if (S.rewardN >= MAX_TASK_REWARDS) {              // quá giới hạn trong ngày: vẫn tính xong, không có xu
+      AU.sfx('claim'); setClean(curClean() + 2);
+      say('Đã xong! Hôm nay bạn nhận đủ xu từ nhiệm vụ rồi, mai tiếp nhé.');
+      save(); renderAll(); return;
+    }
+    S.rewardN++;
     S.coins += task.reward;
     AU.sfx('claim');
     setClean(curClean() + 6);
@@ -1782,7 +1842,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     if (!b) return;
     selMin = parseInt(b.dataset.min, 10);
     $('focusChips').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
-    $('rwCoins').textContent = Math.round(selMin / 5);
+    $('rwCoins').textContent = focusReward(selMin);
   });
 
   $('startFocus').onclick = () => {
@@ -1800,6 +1860,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
 
   function cancelNow() {
     if (!S.focus) return;
+    logSession(S.focus.total, Math.min(S.focus.total, S.focus.total - (S.focus.end - Date.now()) / 60000), false);
     S.focus = null;
     AU.sfx('error');
     awayStart = 0; clearTimeout(fsTimer);
@@ -1848,9 +1909,11 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
 
   function finishFocus() {
     const mins = S.focus.total;
-    const reward = Math.round(mins / 5);
+    const reward = focusReward(mins);
+    const goalBefore = minutesOn(todayKey());
     const lvBefore = plantLevel();
     S.focus = null;
+    logSession(mins, mins, true);
     awayStart = 0; clearTimeout(fsTimer);
     S.focusMin += mins;
     S.coins += reward;
@@ -1874,6 +1937,8 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
       ['Cây thuỷ sinh', lv > lvBefore ? `Lên Lv ${lv}!` : (lv >= 5 ? 'Lv 5 (tối đa)' : `Lv ${lv}, còn ${remain} việc nữa lên cấp`)],
       ['Chuỗi ngày', `${streakShown()} ngày`]
     ];
+    rows.push(['Mục tiêu hôm nay', `${minutesOn(todayKey())}/${S.goalMin} phút`]);
+    if (goalBefore < S.goalMin && minutesOn(todayKey()) >= S.goalMin) rows.push(['Đạt mục tiêu ngày!', 'Giỏi quá']);
     if (cured) rows.push(['Cá khoẻ lại', `${cured} con`]);
     const lines = rows.slice();
     if (note) lines.push(note);
@@ -2553,7 +2618,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   }
 
   function renderAll() {
-    renderTasks(); renderFocus(); renderShop(); renderGems(); renderStash(); renderDecor(); renderTanks(); renderStatus();
+    renderTasks(); renderGoal(); renderFocus(); renderShop(); renderGems(); renderStash(); renderDecor(); renderTanks(); renderStatus();
   }
 
   // Tab
