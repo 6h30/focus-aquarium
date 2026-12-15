@@ -587,6 +587,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
       <div class="big" id="focusTime">00:00</div>
       <div class="row">
         <button class="btn green" id="enterFs" style="flex:1">Vào toàn màn hình</button>
+        <button class="btn" id="pauseFocus" style="flex:1">Nghỉ 5 phút</button>
         <button class="btn red" id="cancelFocus">Huỷ sớm (-10% nước)</button>
       </div>
     </div>
@@ -790,6 +791,8 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     'Hãy chọn và sao chép mã trong ô.': 'Select and copy the code in the box.', 'Đang khoá, chưa khôi phục được.': 'Locked, cannot restore yet.',
     'Mã sao lưu không đúng. Dán lại toàn bộ mã nhé.': 'That backup code is not valid. Paste the whole code again.',
     'Khôi phục sẽ thay toàn bộ dữ liệu hiện tại bằng dữ liệu trong mã. Tiếp tục?': 'Restoring replaces all current data with the data in the code. Continue?', 'Không khôi phục được.': 'Could not restore.',
+    'Chào mừng đến hồ cá': 'Welcome to your tank', '1. Vào tab Tập trung, chọn thời gian rồi bấm Bắt đầu.': '1. Open the Focus tab, pick a time and press Start.', '2. Làm việc xong, bạn nhận xu và nước hồ sạch hơn.': '2. When you finish, you earn coins and cleaner water.', '3. Dùng xu mua cá mới và trang trí hồ của riêng bạn.': '3. Spend coins on new fish and decorate your own tank.', 'Bắt đầu thôi': "Let's go",
+    'Nghỉ 5 phút': 'Break 5 min', 'Tiếp tục': 'Resume', 'Đang nghỉ. Tối đa 5 phút, hồ sẽ đợi bạn.': 'On a break. Up to 5 minutes, the tank will wait.',
     'Mục tiêu hôm nay': "Today's goal", 'Mục tiêu mỗi ngày': 'Daily goal', 'Thống kê': 'Stats', 'Thống kê tập trung': 'Focus stats', 'Đóng': 'Close',
     'Hôm nay': 'Today', '7 ngày qua': 'Last 7 days', 'Ngày tốt nhất': 'Best day', 'Tổng phiên xong': 'Sessions completed', 'Tỉ lệ hoàn thành': 'Completion rate',
     'Tổng thời gian': 'Total time', 'Đạt mục tiêu ngày!': 'Daily goal reached!', 'Giỏi quá': 'Well done',
@@ -1005,6 +1008,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
       decor: [],         // đồ đang đặt trong hồ cát trống: { uid, id, x, y, flip, layer, s }
       stash: [],         // cá cất trong kho (không ở trong hồ)
       sessions: [],      // nhật ký phiên tập trung: { d: ngày, t: giờ bắt đầu, m: phút đặt, a: phút thực, ok: 1/0 } (tối đa 500)
+      intro: false,      // đã xem hướng dẫn lần đầu
       goalMin: 25,       // mục tiêu phút tập trung mỗi ngày
       rewardDay: '', rewardN: 0   // số việc nhận xu trong ngày (giới hạn chống lạm dụng)
     };
@@ -1046,6 +1050,8 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
           .map(p => ({ uid: String(p.uid || Math.random().toString(36).slice(2)), id: p.id, x: clamp(p.x, 0, W), y: clamp(p.y, 300, H), flip: !!p.flip, layer: p.layer === 'back' ? 'back' : 'front', s: Number.isFinite(p.s) ? clamp(p.s, 0.35, 2.6) : 1 }));
         st.sessions = (Array.isArray(st.sessions) ? st.sessions : []).filter(x => x && typeof x.d === 'string' && Number.isFinite(x.m) && Number.isFinite(x.a)).slice(-500)
           .map(x => ({ d: x.d, t: Number.isFinite(x.t) ? x.t : 0, m: x.m, a: x.a, ok: x.ok ? 1 : 0 }));
+        st.intro = !!st.intro;
+        if (st.focus) { st.focus.pause = Number.isFinite(st.focus.pause) ? st.focus.pause : 0; st.focus.pausedMs = Number.isFinite(st.focus.pausedMs) ? st.focus.pausedMs : 0; }
         st.goalMin = Number.isFinite(st.goalMin) ? clamp(Math.round(st.goalMin), 5, 600) : 25;
         if (typeof st.rewardDay !== 'string' || !Number.isFinite(st.rewardN)) { st.rewardDay = ''; st.rewardN = 0; }
         return st;
@@ -1587,6 +1593,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   // ---------- Cá ốm khi rời app (chế độ đặt điện thoại xuống) ----------
   function hurtFish(sec) {
     if (!S.focus) return;
+    if (S.focus.pause) return;                       // đang nghỉ: không phạt
     S.focus.hurt = (S.focus.hurt || 0) + 1;
     if (S.focus.hurt > 3) return;                    // tối đa 3 con ốm mỗi phiên
     const healthy = S.owned.map((_, i) => i).filter(i => !S.sick.includes(i));
@@ -1839,7 +1846,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
 
   $('startFocus').onclick = () => {
     if (S.focus) return;
-    S.focus = { end: Date.now() + selMin * 60000, total: selMin, strict: $('strict').checked, hurt: 0, fs: $('autoFs').checked };
+    S.focus = { end: Date.now() + selMin * 60000, total: selMin, strict: $('strict').checked, hurt: 0, fs: $('autoFs').checked, pause: 0, pausedMs: 0 };
     save();
     say(`Hồ đã khoá ${selMin} phút. Làm việc của bạn đi!`);
     renderAll();
@@ -1881,15 +1888,33 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') say('Giữ chuột hoặc ngón tay 2 giây để huỷ.'); });
   })();
 
+  $('pauseFocus').onclick = () => { if (S.focus && S.focus.pause) resumeFocus(); else pauseFocus(); };
   $('cancelFocus').onclick = () => {
     if (!S.focus) return;
     if (!confirm('Huỷ sớm sẽ không nhận thưởng và nước bị đục thêm. Huỷ thật không?')) return;
     cancelNow();
   };
 
+  // Nghỉ giải lao: tối đa 5 phút mỗi phiên, thời gian nghỉ không tính vào phiên và không bị phạt
+  const BREAK_MS = 5 * 60000;
+  function pauseFocus() {
+    if (!S.focus || S.focus.pause || S.focus.pausedMs >= BREAK_MS) return;
+    S.focus.pause = Date.now(); save(); say('Đang nghỉ. Tối đa 5 phút, hồ sẽ đợi bạn.');
+    AU.sfx('start'); renderFocus();
+  }
+  function resumeFocus() {
+    if (!S.focus || !S.focus.pause) return;
+    const d = Math.min(Date.now() - S.focus.pause, BREAK_MS - S.focus.pausedMs);
+    S.focus.end += Date.now() - S.focus.pause;       // dời giờ kết thúc đúng bằng thời gian đã nghỉ
+    S.focus.pausedMs += Math.max(0, d); S.focus.pause = 0;
+    save(); renderFocus();
+  }
   function tickFocus() {
     if (!S.focus) return;
-    const left = S.focus.end - Date.now();
+    const f = S.focus;
+    if (f.pause && Date.now() - f.pause >= BREAK_MS - f.pausedMs) resumeFocus();   // hết quỹ nghỉ thì tự tiếp tục
+    const now = S.focus.pause || Date.now();
+    const left = S.focus.end - now;
     if (left <= 0) { finishFocus(); return; }
     const m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60;
     const txt = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
@@ -1897,6 +1922,8 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     $('hudTime').textContent = txt;
     $('hudBar').style.width = (100 - left / (S.focus.total * 600)) + '%';
     document.title = txt + ' · ' + BASE_TITLE;
+    const pb = $('pauseFocus'); pb.textContent = S.focus.pause ? 'Tiếp tục' : 'Nghỉ 5 phút';
+    pb.disabled = !S.focus.pause && S.focus.pausedMs >= BREAK_MS;
   }
 
   function finishFocus() {
@@ -3176,6 +3203,19 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   initDecor();
   let curDay = todayKey();
   if (S.focus && AU.needsGesture() && (AU.cfg.ambient || AU.cfg.music) && !AU.cfg.muted) say('Chạm vào màn hình để bật nhạc và tiếng hồ cá.');
+  // Hướng dẫn lần đầu (chỉ người mới)
+  function maybeIntro() {
+    if (S.intro) return;
+    S.intro = true;
+    if (S.focusMin > 0 || S.totalDone > 0 || S.giftsClaimed > 0) { save(); return; }
+    save();
+    showModal('Chào mừng đến hồ cá', [
+      '1. Vào tab Tập trung, chọn thời gian rồi bấm Bắt đầu.',
+      '2. Làm việc xong, bạn nhận xu và nước hồ sạch hơn.',
+      '3. Dùng xu mua cá mới và trang trí hồ của riêng bạn.'
+    ], 'Bắt đầu thôi');
+  }
+  maybeIntro();
   maybeGift();
   maybeWelcomeGems();
   setInterval(() => {
