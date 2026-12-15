@@ -54,6 +54,15 @@ def render(platform):
     return '\n'.join(out).replace('\n', '\r\n').encode('utf-8')
 
 
+def copy_fonts(platform):
+    import shutil
+    dst = os.path.join(os.path.dirname(OUT[platform]), 'assets', 'fonts')
+    os.makedirs(dst, exist_ok=True)
+    src = os.path.join(ROOT, 'src', 'fonts')
+    for f in os.listdir(src):
+        if f.endswith('.woff2'): shutil.copy2(os.path.join(src, f), os.path.join(dst, f))
+
+
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     check = '--check' in sys.argv
@@ -65,5 +74,6 @@ if __name__ == '__main__':
         same = have == data
         print(p, 'same as disk' if same else 'DIFFERENT from disk', len(data), 'bytes')
         if not check and not same: open(OUT[p], 'wb').write(data)
+        copy_fonts(p)
         bad += 0 if same else 1
     sys.exit(1 if check and bad else 0)
