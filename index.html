@@ -599,6 +599,10 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
       <label class="check"><input type="checkbox" id="ambOpt" checked><span>Tiếng hồ cá (nước chảy, bọt khí, giọt nước)</span></label>
       <label class="check"><input type="checkbox" id="sfxOpt" checked><span>Âm thanh nút bấm và nhận thưởng</span></label>
       <button class="btn ghost block" id="previewBtn">Nghe thử nhạc và tiếng hồ</button>
+      <div class="sec" style="margin:12px 2px 4px"><span>Sao lưu dữ liệu</span></div>
+      <p class="muted note" style="margin:0 2px 6px">Lưu mã này ở nơi an toàn để chuyển sang máy khác hoặc khôi phục khi cần.</p>
+      <textarea id="bkText" rows="3" spellcheck="false" aria-label="Mã sao lưu" style="width:100%;box-sizing:border-box;border-radius:10px;background:var(--panel);color:var(--ink);border:2px solid var(--line);font:12px monospace;padding:8px"></textarea>
+      <div class="row" style="margin-top:6px"><button class="btn ghost" id="bkMake" style="flex:1">Tạo mã sao lưu</button><button class="btn ghost" id="bkCopy" style="flex:1">Sao chép</button><button class="btn" id="bkLoad" style="flex:1">Khôi phục</button></div>
     <label class="check" style="margin-top:12px"><span>Language / Ngôn ngữ</span><select id="langSel" aria-label="Language" style="margin-left:auto;padding:6px 10px;border-radius:10px;background:var(--panel);color:var(--ink);border:2px solid var(--line);font:700 14px var(--font)"><option value="en">English</option><option value="vi">Tiếng Việt</option></select></label>
     </details>
   </section>
@@ -766,6 +770,12 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     'Tặng bạn 30 xu để chọn con cá mình thích trong cửa hàng.': 'Here are 30 coins to pick a fish you like in the shop.',
     'Mỗi ngày mở hồ đều có quà trong 3 ngày đầu.': 'Open your tank every day for a gift during the first 3 days.',
     'Nhận quà': 'Claim gift', 'Đã nhận quà.': 'Gift claimed.', 'Xem hồ của bạn nhé!': 'Go take a look at your tank!',
+    'Sao lưu dữ liệu': 'Back up data', 'Lưu mã này ở nơi an toàn để chuyển sang máy khác hoặc khôi phục khi cần.': 'Keep this code somewhere safe to move to another device or restore later.',
+    'Tạo mã sao lưu': 'Create backup code', 'Sao chép': 'Copy', 'Khôi phục': 'Restore', 'Mã sao lưu': 'Backup code',
+    'Đã tạo mã sao lưu. Hãy sao chép và cất đi.': 'Backup code created. Copy it and keep it safe.', 'Đã sao chép mã.': 'Code copied.',
+    'Hãy chọn và sao chép mã trong ô.': 'Select and copy the code in the box.', 'Đang khoá, chưa khôi phục được.': 'Locked, cannot restore yet.',
+    'Mã sao lưu không đúng. Dán lại toàn bộ mã nhé.': 'That backup code is not valid. Paste the whole code again.',
+    'Khôi phục sẽ thay toàn bộ dữ liệu hiện tại bằng dữ liệu trong mã. Tiếp tục?': 'Restoring replaces all current data with the data in the code. Continue?', 'Không khôi phục được.': 'Could not restore.',
     'Mục tiêu hôm nay': "Today's goal", 'Mục tiêu mỗi ngày': 'Daily goal', 'Thống kê': 'Stats', 'Thống kê tập trung': 'Focus stats', 'Đóng': 'Close',
     'Hôm nay': 'Today', '7 ngày qua': 'Last 7 days', 'Ngày tốt nhất': 'Best day', 'Tổng phiên xong': 'Sessions completed', 'Tỉ lệ hoàn thành': 'Completion rate',
     'Tổng thời gian': 'Total time', 'Đạt mục tiêu ngày!': 'Daily goal reached!', 'Giỏi quá': 'Well done',
@@ -1765,6 +1775,36 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   }
   $('statsBtn').onclick = showStats;
   $('goalSel').onchange = () => { S.goalMin = parseInt($('goalSel').value, 10) || 25; save(); renderGoal(); };
+
+  // ---------- Sao lưu bằng mã (FA1:<base64 của dữ liệu>) ----------
+  function makeBackup() { return 'FA1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }
+  function parseBackup(txt) {
+    const m = /^\s*FA1:([A-Za-z0-9+/=]+)\s*$/.exec(txt || '');
+    if (!m) return null;
+    try {
+      const o = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+      return o && typeof o === 'object' && !Array.isArray(o) && Array.isArray(o.owned) ? o : null;
+    } catch (e) { return null; }
+  }
+  $('bkMake').onclick = () => { $('bkText').value = makeBackup(); say('Đã tạo mã sao lưu. Hãy sao chép và cất đi.'); };
+  $('bkCopy').onclick = () => {
+    const v = $('bkText').value || makeBackup(); $('bkText').value = v;
+    $('bkText').select();
+    try { (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => say('Đã sao chép mã.'), () => say('Hãy chọn và sao chép mã trong ô.')); }
+    catch (e) { say('Hãy chọn và sao chép mã trong ô.'); }
+  };
+  $('bkLoad').onclick = () => {
+    if (S.focus) { AU.sfx('error'); return say('Đang khoá, chưa khôi phục được.'); }
+    const o = parseBackup($('bkText').value);
+    if (!o) { AU.sfx('error'); return say('Mã sao lưu không đúng. Dán lại toàn bộ mã nhé.'); }
+    if (!confirm('Khôi phục sẽ thay toàn bộ dữ liệu hiện tại bằng dữ liệu trong mã. Tiếp tục?')) return;
+    try {
+      localStorage.setItem(KEY + '.bak', JSON.stringify(S));      // giữ bản hiện tại phòng khi cần quay lại
+      o.focus = null;                                             // không khôi phục phiên đang chạy
+      localStorage.setItem(KEY, JSON.stringify(o));
+    } catch (e) { return say('Không khôi phục được.'); }
+    location.reload();
+  };
 
   // ---------- Nhiệm vụ ----------
   function completeTask(id) {
