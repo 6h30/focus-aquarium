@@ -949,8 +949,10 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+  const SCHEMA = 2;   // 1 = bản cũ chưa ghi số phiên bản
   function defaultState() {
     return {
+      schema: SCHEMA,    // phiên bản dữ liệu (chỉ thêm trường, không đổi nghĩa trường cũ)
       coins: 20,
       owned: ['neon', 'neon', 'neon'],
       tasks: [
@@ -985,11 +987,17 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     };
   }
 
+  let needBackup = null;   // bản lưu cũ cần sao lưu trước lần ghi đầu tiên sau khi nâng cấp
   function load() {
+    let raw = null;
     try {
-      const raw = localStorage.getItem(KEY);
+      raw = localStorage.getItem(KEY);
       if (raw) {
-        const st = Object.assign(defaultState(), JSON.parse(raw));
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('bad save');
+        if (!(parsed.schema >= SCHEMA)) needBackup = raw;
+        const st = Object.assign(defaultState(), parsed);
+        st.schema = SCHEMA;
         const def = defaultState();
         st.owned = (Array.isArray(st.owned) ? st.owned : def.owned).map(id => LEGACY[id] || id).filter(id => FISH_TYPES[id]).slice(0, MAX_FISH);
         if (!st.owned.length) st.owned = def.owned;
@@ -1015,13 +1023,19 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
           .map(p => ({ uid: String(p.uid || Math.random().toString(36).slice(2)), id: p.id, x: clamp(p.x, 0, W), y: clamp(p.y, 300, H), flip: !!p.flip, layer: p.layer === 'back' ? 'back' : 'front', s: Number.isFinite(p.s) ? clamp(p.s, 0.35, 2.6) : 1 }));
         return st;
       }
-    } catch (e) { /* bỏ qua, dùng mặc định */ }
+    } catch (e) {
+      // Dữ liệu hỏng: giữ nguyên bản hỏng để cứu được, không ghi đè mất
+      try { if (raw) localStorage.setItem(KEY + '.corrupt', raw); } catch (e2) { /* bỏ qua */ }
+    }
     return defaultState();
   }
   let S = load();
 
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* không lưu được thì thôi */ }
+    try {
+      if (needBackup !== null) { localStorage.setItem(KEY + '.bak', needBackup); needBackup = null; }
+      localStorage.setItem(KEY, JSON.stringify(S));
+    } catch (e) { /* không lưu được thì thôi */ }
   }
 
   function todayKey() {
