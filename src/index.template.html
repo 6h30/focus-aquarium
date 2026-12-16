@@ -374,8 +374,8 @@ header{flex:none;padding-top:8px;padding-bottom:8px}
   .item .own{font-size:11px;top:5px;right:5px}
   .item .btn.sm{min-height:34px;padding:5px 6px;font-size:13px}
   .pill.gems{display:flex}
-  /* Cửa hàng: thu nhỏ hồ và bỏ chỉ số để danh sách cá/đồ rộng hơn, dễ lướt */
-  body[data-tab="shop"] #stage:not(.is-fs){height:min(24dvh,calc(100vw - 28px))}
+  /* Cửa hàng: bỏ chỉ số để danh sách rộng hơn; hồ giữ nguyên khung 4:3 nên thấy đủ, không bị cắt */
+  body[data-tab="shop"] #stage:not(.is-fs){height:auto;aspect-ratio:4/3;flex:none}
   body[data-tab="shop"] .meters{display:none}
   .panel .seg{padding:3px;margin-bottom:6px;border-radius:12px;gap:3px}
   .panel .seg button{padding:5px 4px;font-size:13px;border-radius:9px}
