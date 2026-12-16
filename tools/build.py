@@ -61,6 +61,12 @@ def copy_fonts(platform):
     src = os.path.join(ROOT, 'src', 'fonts')
     for f in os.listdir(src):
         if f.endswith('.woff2'): shutil.copy2(os.path.join(src, f), os.path.join(dst, f))
+    # ảnh hộ chiếu: nguồn nằm trong assets/passport của repo, chép sang gói Android
+    pas = os.path.join(ROOT, 'assets', 'passport')
+    pd = os.path.join(os.path.dirname(OUT[platform]), 'assets', 'passport')
+    if os.path.abspath(pas) != os.path.abspath(pd) and os.path.isdir(pas):
+        os.makedirs(pd, exist_ok=True)
+        for f in os.listdir(pas): shutil.copy2(os.path.join(pas, f), os.path.join(pd, f))
 
 
 if __name__ == '__main__':

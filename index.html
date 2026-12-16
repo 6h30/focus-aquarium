@@ -113,6 +113,21 @@ body.lock-scroll{overflow:hidden}
 .m-top .ic{width:16px;height:16px}
 .m-val{font-family:var(--font-h);font-weight:800;font-size:19px;margin-top:2px;font-variant-numeric:tabular-nums}
 .m-val small{font-size:12px;color:var(--muted);font-weight:700;font-family:var(--font)}
+.pass-ov{position:fixed;inset:0;z-index:60;background:rgba(2,8,18,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
+.pass-ov.hidden{display:none}
+.pass-cover{border:0;background:none;padding:0;cursor:pointer;width:min(80vw,60vh)}
+.pass-cover img{width:100%;display:block;filter:drop-shadow(0 12px 24px rgba(0,0,0,.6))}
+.pass-page{position:relative;width:min(92vw,66vh);aspect-ratio:3/4;background:url(assets/passport/khung.webp) center/100% 100% no-repeat;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.6);color:#4a3418;font-family:var(--font-h)}
+.pass-page .pic{position:absolute;left:6%;top:5%;width:88%;height:50%;display:flex;align-items:center;justify-content:center}
+.pass-page .pic img{width:72%;max-height:92%;object-fit:contain}
+.pass-page .pic img.dark{filter:brightness(0);opacity:.3}
+.pass-page .nm{position:absolute;left:8%;right:8%;top:57%;font-size:clamp(16px,5.2vw,26px);font-weight:800;line-height:1.1}
+.pass-page .sc{position:absolute;left:8%;right:8%;top:65.5%;font-style:italic;font-size:clamp(12px,3.6vw,18px);font-family:var(--font)}
+.pass-page .ln{position:absolute;left:8%;right:30%;top:69.6%;font-size:clamp(11px,3.3vw,16px);font-family:var(--font);font-weight:700}
+.pass-page .st{position:absolute;right:6%;bottom:8%;width:19%}
+.pass-page .st2{position:absolute;left:9%;bottom:7.5%;width:15%}
+.pass-page .got{position:absolute;right:9%;top:36%;width:32%;transform:rotate(-8deg);opacity:.88;mix-blend-mode:multiply}
+.pass-nav{display:flex;gap:10px;align-items:center;color:#fff;font-family:var(--font-h);font-weight:800}
 .col-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:6px 0 10px}
 .col-tile{background:rgba(0,0,0,.28);border:2px solid var(--line);border-radius:12px;padding:4px;min-height:48px;cursor:pointer}
 .col-tile img{width:100%;height:44px;object-fit:contain;display:block}
@@ -644,6 +659,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   <!-- Kho -->
   <section id="tab-stash" class="hidden">
     <div id="colBox" class="card"></div>
+    <div id="passOv" class="pass-ov hidden" role="dialog" aria-modal="true" aria-label="Hộ chiếu đại dương"></div>
     <div id="stashList"></div>
   </section>
 </div>
@@ -793,6 +809,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     'Bộ sưu tập': 'Collection', 'Chưa gặp': 'Not met yet', 'Cách có: ': 'How to get: ', 'Đang ở trong hồ của bạn': 'In your tank now', 'Đang cất trong kho': 'In your stash', 'Bạn từng có loài này': 'You have had this species',
     'Quà ngày 1 hoặc mua bằng xu': 'Day 1 gift or buy with coins',
     'Ánh sáng hồ': 'Tank lighting', 'Ban ngày': 'Daylight', 'Ấm': 'Warm', 'Mát': 'Cool', 'Ban đêm': 'Night', 'Chụp ảnh hồ': 'Take tank photo', 'Chưa chụp được ảnh.': 'Could not take the photo.', 'Đã lưu ảnh hồ.': 'Tank photo saved.',
+    'Mở hộ chiếu đại dương': 'Open the ocean passport', 'Hộ chiếu đại dương': 'Ocean passport', 'Mở hộ chiếu': 'Open passport', 'Trang trước': 'Previous page', 'Trang sau': 'Next page', 'Bìa': 'Cover',
     'Nghỉ 5 phút': 'Break 5 min', 'Tiếp tục': 'Resume', 'Đang nghỉ. Tối đa 5 phút, hồ sẽ đợi bạn.': 'On a break. Up to 5 minutes, the tank will wait.',
     'Mục tiêu hôm nay': "Today's goal", 'Mục tiêu mỗi ngày': 'Daily goal', 'Thống kê': 'Stats', 'Thống kê tập trung': 'Focus stats', 'Đóng': 'Close',
     'Hôm nay': 'Today', '7 ngày qua': 'Last 7 days', 'Ngày tốt nhất': 'Best day', 'Tổng phiên xong': 'Sessions completed', 'Tỉ lệ hoàn thành': 'Completion rate',
@@ -2531,6 +2548,37 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     if (id === 'cardinal') return 'Quà ngày 1 hoặc mua bằng xu';
     return `Mua trong cửa hàng bằng ${f.price} xu`;
   }
+  // ---------- Hộ chiếu đại dương ----------
+  let passIdx = -1;   // -1 = bìa
+  const RAR_STAMP = { 'Phổ biến': 'hiem1', 'Ít gặp': 'hiem2', 'Hiếm': 'hiem3', 'Sử thi': 'hiem4', 'Huyền thoại': 'hiem5' };
+  function renderPassport() {
+    const ov = $('passOv'); ov.innerHTML = '';
+    const ids = Object.keys(FISH_TYPES);
+    const close = el('button', { class: 'btn ghost sm', onclick: () => { ov.classList.add('hidden'); } }, 'Đóng');
+    if (passIdx < 0) {
+      ov.append(el('button', { class: 'pass-cover', 'aria-label': 'Mở hộ chiếu', onclick: () => { passIdx = 0; renderPassport(); AU.sfx('pop'); } },
+        el('img', { src: 'assets/passport/bia.webp', alt: '' })),
+        el('div', { class: 'pass-nav' }, `${ids.filter(i => S.seen.includes(i)).length}/${ids.length}`, close));
+      return;
+    }
+    const id = ids[passIdx], f = FISH_TYPES[id], got = S.seen.includes(id);
+    const page = el('div', { class: 'pass-page' },
+      el('div', { class: 'pic' }, el('img', { src: 'assets/ca/' + f.img + '.webp', alt: got ? f.name : 'Chưa gặp', class: got ? '' : 'dark' })),
+      el('div', { class: 'nm' }, got ? f.name.replace(' VIP', '') : '???'),
+      el('div', { class: 'sc' }, got ? f.sci : ''),
+      el('div', { class: 'ln' }, got ? f.rar + ' · ' + f.hab : 'Chưa gặp'),
+      got ? el('img', { class: 'st', src: 'assets/passport/dau_' + RAR_STAMP[f.rar] + '.webp', alt: '' }) : '',
+      got ? el('img', { class: 'st2', src: 'assets/passport/dau_' + (f.hab === 'Nước biển' ? 'bien' : 'ngot') + '.webp', alt: '' }) : '',
+      got ? el('img', { class: 'got', src: 'assets/passport/dau_gap.webp', alt: '' }) : '');
+    const go = d => { passIdx = (passIdx + d + ids.length) % ids.length; renderPassport(); };
+    ov.append(page, el('div', { class: 'pass-nav' },
+      el('button', { class: 'btn sm', 'aria-label': 'Trang trước', onclick: () => go(-1) }, '‹'),
+      `${passIdx + 1}/${ids.length}`,
+      el('button', { class: 'btn sm', 'aria-label': 'Trang sau', onclick: () => go(1) }, '›'),
+      el('button', { class: 'btn ghost sm', onclick: () => { passIdx = -1; renderPassport(); } }, 'Bìa'), close));
+  }
+  function openPassport() { document.body.append($('passOv')); passIdx = -1; renderPassport(); $('passOv').classList.remove('hidden'); }
+
   let colOpen = null;
   function renderCollection() {
     const box = $('colBox'); if (!box) return;
@@ -2538,6 +2586,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     box.innerHTML = '';
     const ids = Object.keys(FISH_TYPES), seen = ids.filter(id => S.seen.includes(id));
     box.append(secTitle('Bộ sưu tập', `${seen.length}/${ids.length}`));
+    box.append(el('button', { class: 'btn gold block', style: 'margin:6px 0', onclick: openPassport }, 'Mở hộ chiếu đại dương'));
     const bar = el('div', { class: 'bar gold' }, el('i', null)); bar.firstChild.style.width = (seen.length / ids.length * 100) + '%';
     box.append(bar);
     const sum = el('p', { class: 'muted note', style: 'display:flex;gap:16px;flex-wrap:wrap' });
@@ -2563,7 +2612,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
       const f = FISH_TYPES[colOpen], got = S.seen.includes(colOpen);
       box.append(el('div', { class: 'col-info' },
         el('b', null, got ? f.name.replace(' VIP', '') : '???'),
-        got ? el('i', { class: 'muted' }, ' ' + f.sci) : null,
+        got ? el('i', { class: 'muted' }, ' ' + f.sci) : '',
         el('div', { class: 'muted' }, f.rar + ' · ' + f.hab),
         el('div', null, got ? (S.owned.includes(colOpen) ? 'Đang ở trong hồ của bạn' : (S.stash.includes(colOpen) ? 'Đang cất trong kho' : 'Bạn từng có loài này')) : 'Chưa gặp'),
         el('div', { class: 'muted' }, 'Cách có: ' + unlockText(colOpen))));
