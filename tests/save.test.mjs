@@ -8,7 +8,7 @@ assert(a > 0 && b > a, 'cannot find save code');
 const stubs = `
 const KEY='ho-ca-tap-trung-v1', W=800, H=600, MAX_FISH=60, MAX_DECOR=40;
 const LEGACY={'bay-mau':'neon','ca-vang':'ember'};
-const FISH_TYPES={neon:{},ember:{},koi:{}}, DECOR={moss:{}}, TANKS={rung:{},den:{gem:true},nui:{vip:true}};
+const FISH_TYPES={neon:{},ember:{},koi:{}}, DECOR={moss:{}}, TANKS={trong:{},rung:{},den:{gem:true},nui:{vip:true}};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));`;
 function run(store) {
   const ls = { d: { ...store }, getItem(k) { return k in this.d ? this.d[k] : null; }, setItem(k, v) { this.d[k] = String(v); } };
@@ -45,7 +45,7 @@ ok('.bak is not overwritten by later saves', () => {
   api.save(); api.S.coins = 1; api.save(); assert.equal(ls.getItem(KEY + '.bak'), raw);
 });
 ok('current-schema save writes no .bak', () => {
-  const { api, ls } = run({ [KEY]: JSON.stringify({ ...old, schema: 2 }) });
+  const { api, ls } = run({ [KEY]: JSON.stringify({ ...old, schema: 3 }) });
   api.save(); assert.equal(ls.getItem(KEY + '.bak'), null);
 });
 ok('corrupt JSON is kept under .corrupt and game starts fresh', () => {
@@ -56,7 +56,7 @@ ok('non-object JSON is treated as corrupt', () => {
   const { ls } = run({ [KEY]: '[1,2,3]' }); assert.equal(ls.getItem(KEY + '.corrupt'), '[1,2,3]');
 });
 ok('unknown future fields survive a load and save', () => {
-  const { api, ls } = run({ [KEY]: JSON.stringify({ ...old, schema: 2, futureThing: { a: 1 } }) });
+  const { api, ls } = run({ [KEY]: JSON.stringify({ ...old, schema: 3, futureThing: { a: 1 } }) });
   api.save(); assert.deepEqual(JSON.parse(ls.getItem(KEY)).futureThing, { a: 1 });
 });
 ok('bad values are repaired, not crashed on', () => {
@@ -68,5 +68,24 @@ ok('running a timer save keeps the absolute end time', () => {
   const end = Date.now() + 600000;
   const { api } = run({ [KEY]: JSON.stringify({ ...old, focus: { end, total: 25, strict: true, hurt: 1, fs: 0 } }) });
   assert.equal(api.S.focus.end, end); assert.equal(api.S.focus.hurt, 1);
+});
+const dec = { id: 'moss', x: 100, y: 500, uid: 'u1' };
+ok('old single layout moves to tank trong and is used when tank is trong', () => {
+  const { api } = run({ [KEY]: JSON.stringify({ ...old, tank: 'rung', decor: [dec] }) });
+  assert.equal(api.S.layouts.trong.length, 1); assert.equal(api.S.decor.length, 0);   // current tank rung has none
+  const r2 = run({ [KEY]: JSON.stringify({ ...old, tank: 'rung', decor: [dec] }) });
+  r2.api.save(); const saved = JSON.parse(r2.ls.getItem(KEY)); assert.equal(saved.layouts.trong[0].id, 'moss');
+});
+ok('v1 save with tank trong shows its decor', () => {
+  const { api } = run({ [KEY]: JSON.stringify({ ...old, tank: 'rung', decor: [dec] }).replace('"rung"', '"trong"') });
+  assert.equal(api.S.decor.length, 1);
+});
+ok('every owned or stashed fish counts as seen, no duplicates', () => {
+  const { api } = run({ [KEY]: JSON.stringify({ ...old, stash: ['koi', 'neon'], seen: ['neon', 'neon', 'zzz'] }) });
+  assert.deepEqual([...api.S.seen].sort(), ['ember', 'koi', 'neon']);
+});
+ok('decor of unknown items or tanks is dropped, known layouts kept', () => {
+  const { api } = run({ [KEY]: JSON.stringify({ ...old, schema: 3, layouts: { den: [dec, { id: 'ghost', x: 1, y: 1 }], nowhere: [dec] } }) });
+  assert.deepEqual(Object.keys(api.S.layouts), ['den']); assert.equal(api.S.layouts.den.length, 1);
 });
 console.log(n + ' tests passed');

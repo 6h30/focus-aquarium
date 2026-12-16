@@ -113,6 +113,11 @@ body.lock-scroll{overflow:hidden}
 .m-top .ic{width:16px;height:16px}
 .m-val{font-family:var(--font-h);font-weight:800;font-size:19px;margin-top:2px;font-variant-numeric:tabular-nums}
 .m-val small{font-size:12px;color:var(--muted);font-weight:700;font-family:var(--font)}
+.col-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:6px 0 10px}
+.col-tile{background:rgba(0,0,0,.28);border:2px solid var(--line);border-radius:12px;padding:4px;min-height:48px;cursor:pointer}
+.col-tile img{width:100%;height:44px;object-fit:contain;display:block}
+.col-tile.unseen{border-style:dashed}
+.col-info{margin-top:6px;padding:10px;border-radius:12px;background:rgba(0,0,0,.28);display:grid;gap:3px}
 .bar{height:11px;border-radius:99px;background:rgba(0,0,0,.38);overflow:hidden;margin-top:6px;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
 .bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .7s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,var(--cyan-hi),var(--cyan) 60%,var(--cyan-d))}
 .bar.green i{background:linear-gradient(180deg,#a8f5b9,#5de08a 60%,#2fa860)}
@@ -595,6 +600,9 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     </div>
     <details class="card more" id="soundCard">
       <summary>Tuỳ chọn</summary>
+      <label class="check"><span>Ánh sáng hồ</span>
+        <select id="lightSel" aria-label="Ánh sáng hồ"><option value="day">Ban ngày</option><option value="warm">Ấm</option><option value="cool">Mát</option><option value="night">Ban đêm</option></select></label>
+      <button class="btn ghost block" id="shotBtn" style="margin:6px 0">Chụp ảnh hồ</button>
       <label class="check"><span>Mục tiêu mỗi ngày</span>
         <select id="goalSel" aria-label="Mục tiêu mỗi ngày"><option value="15">15 phút</option><option value="25">25 phút</option><option value="45">45 phút</option><option value="60">60 phút</option><option value="90">90 phút</option><option value="120">120 phút</option></select></label>
       <label class="check"><input type="checkbox" id="autoFs" checked><span>Tự vào toàn màn hình khi bắt đầu</span></label>
@@ -641,6 +649,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
 
   <!-- Kho -->
   <section id="tab-stash" class="hidden">
+    <div id="colBox" class="card"></div>
     <div id="stashList"></div>
   </section>
 </div>
@@ -794,6 +803,10 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     'Mã sao lưu không đúng. Dán lại toàn bộ mã nhé.': 'That backup code is not valid. Paste the whole code again.',
     'Khôi phục sẽ thay toàn bộ dữ liệu hiện tại bằng dữ liệu trong mã. Tiếp tục?': 'Restoring replaces all current data with the data in the code. Continue?', 'Không khôi phục được.': 'Could not restore.',
     'Chào mừng đến hồ cá': 'Welcome to your tank', '1. Vào tab Tập trung, chọn thời gian rồi bấm Bắt đầu.': '1. Open the Focus tab, pick a time and press Start.', '2. Làm việc xong, bạn nhận xu và nước hồ sạch hơn.': '2. When you finish, you earn coins and cleaner water.', '3. Dùng xu mua cá mới và trang trí hồ của riêng bạn.': '3. Spend coins on new fish and decorate your own tank.', 'Bắt đầu thôi': "Let's go",
+    'Mỗi hồ có bố cục riêng. Đồ đặt sẽ nằm trong hồ đang dùng.': 'Each tank has its own layout. Items go in the tank you are using.',
+    'Bộ sưu tập': 'Collection', 'Chưa gặp': 'Not met yet', 'Cách có: ': 'How to get: ', 'Đang ở trong hồ của bạn': 'In your tank now', 'Đang cất trong kho': 'In your stash', 'Bạn từng có loài này': 'You have had this species',
+    'Quà ngày 1 hoặc mua bằng xu': 'Day 1 gift or buy with coins',
+    'Ánh sáng hồ': 'Tank lighting', 'Ban ngày': 'Daylight', 'Ấm': 'Warm', 'Mát': 'Cool', 'Ban đêm': 'Night', 'Chụp ảnh hồ': 'Take tank photo', 'Chưa chụp được ảnh.': 'Could not take the photo.', 'Đã lưu ảnh hồ.': 'Tank photo saved.',
     'Nghỉ 5 phút': 'Break 5 min', 'Tiếp tục': 'Resume', 'Đang nghỉ. Tối đa 5 phút, hồ sẽ đợi bạn.': 'On a break. Up to 5 minutes, the tank will wait.',
     'Mục tiêu hôm nay': "Today's goal", 'Mục tiêu mỗi ngày': 'Daily goal', 'Thống kê': 'Stats', 'Thống kê tập trung': 'Focus stats', 'Đóng': 'Close',
     'Hôm nay': 'Today', '7 ngày qua': 'Last 7 days', 'Ngày tốt nhất': 'Best day', 'Tổng phiên xong': 'Sessions completed', 'Tỉ lệ hoàn thành': 'Completion rate',
@@ -840,6 +853,12 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   function pl(n, one, many) { return n + ' ' + (Number(n) === 1 ? one : many); }
   var PATS = [
 @@IOS
+    [/^(Nước ngọt|Nước biển): (\d+\/\d+)$/, function (m) { return tr(m[1]) + ': ' + m[2]; }],
+    [/^(Phổ biến|Ít gặp|Hiếm|Sử thi|Huyền thoại) · (Nước ngọt|Nước biển)$/, function (m) { return tr(m[1]) + ' · ' + tr(m[2]); }],
+    [/^Cách có: (.+)$/, function (m) { return 'How to get: ' + tr(m[1]); }],
+    [/^Mua trong cửa hàng bằng (\d+) xu$/, function (m) { return 'Buy in the shop for ' + m[1] + ' coins'; }],
+    [/^Mua trong cửa hàng bằng (\d+) kim cương$/, function (m) { return 'Buy in the shop for ' + m[1] + ' diamonds'; }],
+    [/^Mua trong cửa hàng \((.+)\), mua một lần$/, function (m) { return 'Buy in the shop (' + m[1] + '), one-time purchase'; }],
     [/^(\d+)\/(\d+) trong hồ$/, function (m) { return m[1] + '/' + m[2] + ' in the tank'; }],
     [/^(\d+) trong hồ$/, function (m) { return m[1] + ' in the tank'; }],
 @@END
@@ -974,7 +993,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  const SCHEMA = 2;   // 1 = bản cũ chưa ghi số phiên bản
+  const SCHEMA = 3;   // 1 = bản cũ chưa ghi số phiên bản
   function defaultState() {
     return {
       schema: SCHEMA,    // phiên bản dữ liệu (chỉ thêm trường, không đổi nghĩa trường cũ)
@@ -1007,7 +1026,10 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
       welcomeGems: false,
       adDay: '', adN: 0, adAt: 0,   // lượt xem quảng cáo thưởng trong ngày
       decorOwned: [],    // đồ trang trí đã mua (dùng lại nhiều lần)
-      decor: [],         // đồ đang đặt trong hồ cát trống: { uid, id, x, y, flip, layer, s }
+      decor: [],         // bố cục của hồ đang dùng: { uid, id, x, y, flip, layer, s }
+      layouts: {},       // bố cục từng hồ: { idHồ: [ ...như decor ] } (hồ đang dùng lấy từ decor)
+      light: 'day',      // ánh sáng hồ: day | warm | cool | night
+      seen: [],          // loài đã gặp (bộ sưu tập)
       stash: [],         // cá cất trong kho (không ở trong hồ)
       sessions: [],      // nhật ký phiên tập trung: { d: ngày, t: giờ bắt đầu, m: phút đặt, a: phút thực, ok: 1/0 } (tối đa 500)
       intro: false,      // đã xem hướng dẫn lần đầu
@@ -1048,8 +1070,20 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
         st.gemTokens = (Array.isArray(st.gemTokens) ? st.gemTokens : []).filter(x => typeof x === 'string').slice(-40);
         st.decorOwned = (Array.isArray(st.decorOwned) ? st.decorOwned : []).filter((id, i, a) => DECOR[id] && a.indexOf(id) === i);
         st.stash = (Array.isArray(st.stash) ? st.stash : []).map(id => LEGACY[id] || id).filter(id => FISH_TYPES[id]).slice(0, 60);
-        st.decor = (Array.isArray(st.decor) ? st.decor : []).filter(p => p && DECOR[p.id] && Number.isFinite(p.x) && Number.isFinite(p.y)).slice(0, MAX_DECOR)
+        const cleanDecor = arr => (Array.isArray(arr) ? arr : []).filter(p => p && DECOR[p.id] && Number.isFinite(p.x) && Number.isFinite(p.y)).slice(0, MAX_DECOR)
           .map(p => ({ uid: String(p.uid || Math.random().toString(36).slice(2)), id: p.id, x: clamp(p.x, 0, W), y: clamp(p.y, 300, H), flip: !!p.flip, layer: p.layer === 'back' ? 'back' : 'front', s: Number.isFinite(p.s) ? clamp(p.s, 0.35, 2.6) : 1 }));
+        const lay = {};
+        if (parsed.layouts && typeof parsed.layouts === 'object' && !Array.isArray(parsed.layouts)) {
+          for (const id in parsed.layouts) if (TANKS[id]) lay[id] = cleanDecor(parsed.layouts[id]);
+        } else {
+          lay.trong = cleanDecor(parsed.decor);          // dữ liệu cũ: đồ chỉ đặt được ở hồ cát trống
+        }
+        st.layouts = lay;
+        st.decor = lay[st.tank] || (lay[st.tank] = []);
+        if (!['day', 'warm', 'cool', 'night'].includes(st.light)) st.light = 'day';
+        st.seen = (Array.isArray(st.seen) ? st.seen : []).filter((id, i, a) => FISH_TYPES[id] && a.indexOf(id) === i);
+        // Người chơi cũ: mọi loài đang có (trong hồ hoặc kho) tính là đã gặp
+        st.owned.concat(st.stash).forEach(id => { if (!st.seen.includes(id)) st.seen.push(id); });
         st.sessions = (Array.isArray(st.sessions) ? st.sessions : []).filter(x => x && typeof x.d === 'string' && Number.isFinite(x.m) && Number.isFinite(x.a)).slice(-500)
           .map(x => ({ d: x.d, t: Number.isFinite(x.t) ? x.t : 0, m: x.m, a: x.a, ok: x.ok ? 1 : 0 }));
         st.intro = !!st.intro;
@@ -1066,8 +1100,14 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   }
   let S = load();
 
+  function markSeen() {
+    if (!S.seen) S.seen = [];
+    for (const id of S.owned.concat(S.stash)) if (!S.seen.includes(id)) S.seen.push(id);
+  }
   function save() {
     try {
+      markSeen();
+      if (S.layouts) S.layouts[S.tank] = S.decor;
       if (needBackup !== null) { localStorage.setItem(KEY + '.bak', needBackup); needBackup = null; }
       localStorage.setItem(KEY, JSON.stringify(S));
     } catch (e) { /* không lưu được thì thôi */ }
@@ -1735,6 +1775,23 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     showModal('Thống kê tập trung', rows, 'Đóng');
   }
   $('statsBtn').onclick = showStats;
+  $('lightSel').value = S.light;
+  $('lightSel').onchange = () => { S.light = $('lightSel').value; save(); };
+  // Chụp ảnh hồ: chỉ ảnh canvas (không có giao diện), chia sẻ qua hệ thống hoặc tải về, không gửi đi đâu
+  $('shotBtn').onclick = () => {
+    const keep = selDecor; selDecor = null;
+    try { draw(); } catch (e) { /* bỏ qua */ }
+    selDecor = keep;
+    cv.toBlob(async blob => {
+      if (!blob) return say('Chưa chụp được ảnh.');
+      const file = new File([blob], 'focus-aquarium.png', { type: 'image/png' });
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'focus-aquarium.png';
+      document.body.append(a); a.click(); a.remove(); say('Đã lưu ảnh hồ.');
+    }, 'image/png');
+  };
   $('goalSel').onchange = () => { S.goalMin = parseInt($('goalSel').value, 10) || 25; save(); renderGoal(); };
 
   // ---------- Sao lưu bằng mã (FA1:<base64 của dữ liệu>) ----------
@@ -2085,7 +2142,9 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   const activeTank = () => previewTank || S.tank;
   function chooseTank(id) {
     previewTank = null; clearTimeout(previewTimer);
-    S.tank = id;
+    S.layouts[S.tank] = S.decor;
+    S.tank = id; selDecor = null;
+    S.decor = S.layouts[id] || (S.layouts[id] = []);
     invalidateBg();
     AU.sfx('pop');
     burstSparkles(24);
@@ -2444,6 +2503,54 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
       el('div', { class: 'nm' }, name),
       el('b', { class: 'cnt' }, n > 1 ? '×' + n : ''));
   }
+  // ---------- Bộ sưu tập ----------
+  const RARITY_ORDER = ['Phổ biến', 'Ít gặp', 'Hiếm', 'Sử thi', 'Huyền thoại'];
+  function unlockText(id) {
+    const f = FISH_TYPES[id];
+    if (f.cur === 'iap') return `Mua trong cửa hàng (${f.priceText || 'có phí'}), mua một lần`;
+    if (f.cur === 'gem') return `Mua trong cửa hàng bằng ${f.price} kim cương`;
+    if (id === 'cardinal') return 'Quà ngày 1 hoặc mua bằng xu';
+    return `Mua trong cửa hàng bằng ${f.price} xu`;
+  }
+  let colOpen = null;
+  function renderCollection() {
+    const box = $('colBox'); if (!box) return;
+    markSeen();
+    box.innerHTML = '';
+    const ids = Object.keys(FISH_TYPES), seen = ids.filter(id => S.seen.includes(id));
+    box.append(secTitle('Bộ sưu tập', `${seen.length}/${ids.length}`));
+    const bar = el('div', { class: 'bar gold' }, el('i', null)); bar.firstChild.style.width = (seen.length / ids.length * 100) + '%';
+    box.append(bar);
+    const sum = el('p', { class: 'muted note', style: 'display:flex;gap:16px;flex-wrap:wrap' });
+    ['Nước ngọt', 'Nước biển'].forEach(h => {
+      const all = ids.filter(id => FISH_TYPES[id].hab === h);
+      sum.append(el('span', null, `${h}: ${all.filter(id => S.seen.includes(id)).length}/${all.length}`));
+    });
+    box.append(sum);
+    RARITY_ORDER.forEach(r => {
+      const group = ids.filter(id => FISH_TYPES[id].rar === r);
+      if (!group.length) return;
+      box.append(secTitle(r, `${group.filter(id => S.seen.includes(id)).length}/${group.length}`));
+      const grid = el('div', { class: 'col-grid' });
+      group.forEach(id => {
+        const f = FISH_TYPES[id], got = S.seen.includes(id);
+        const im = el('img', { src: 'assets/ca/' + f.img + '.webp', alt: got ? f.name : 'Chưa gặp', loading: 'lazy' });
+        if (!got) im.style.cssText = 'filter:brightness(0);opacity:.35';
+        grid.append(el('button', { class: 'col-tile' + (got ? '' : ' unseen'), onclick: () => { colOpen = colOpen === id ? null : id; renderCollection(); }, 'aria-label': got ? f.name : 'Chưa gặp' }, im));
+      });
+      box.append(grid);
+    });
+    if (colOpen && FISH_TYPES[colOpen]) {
+      const f = FISH_TYPES[colOpen], got = S.seen.includes(colOpen);
+      box.append(el('div', { class: 'col-info' },
+        el('b', null, got ? f.name.replace(' VIP', '') : '???'),
+        got ? el('i', { class: 'muted' }, ' ' + f.sci) : null,
+        el('div', { class: 'muted' }, f.rar + ' · ' + f.hab),
+        el('div', null, got ? (S.owned.includes(colOpen) ? 'Đang ở trong hồ của bạn' : (S.stash.includes(colOpen) ? 'Đang cất trong kho' : 'Bạn từng có loài này')) : 'Chưa gặp'),
+        el('div', { class: 'muted' }, 'Cách có: ' + unlockText(colOpen))));
+    }
+  }
+
   function renderStash() {
     const box = $('stashList');
     box.innerHTML = '';
@@ -2507,7 +2614,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     const d = DECOR[id];
     if (S.focus) { AU.sfx('error'); return say('Đang khoá, chưa đặt được.'); }
     if (S.decor.length >= MAX_DECOR) { AU.sfx('error'); renderAll(); return say(`Hồ đã đủ ${MAX_DECOR} món trang trí.`); }
-    if (S.tank !== 'trong' || previewTank) chooseTank('trong');
+    if (previewTank) chooseTank(S.tank);
     const x = clamp(W / 2 + (Math.random() - 0.5) * 300, Math.max(view.x0, 0) + d.w / 2 + 8, Math.min(view.x1, W) - d.w / 2 - 8);
     const y = clamp(view.y1 - 78, 420, 560);
     const p = { uid: Date.now().toString(36) + Math.floor(Math.random() * 1e5).toString(36), id, x, y, flip: false, layer: d.layer, s: 1 };
@@ -2521,7 +2628,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   function syncDecorUI() {
     const sel = S.decor.find(p => p.uid === selDecor);
     if (!sel) selDecor = null;
-    const can = S.tank === 'trong' && !previewTank && !S.focus;
+    const can = !previewTank && !S.focus;
     stage.classList.toggle('deco-edit', can);
     stage.classList.toggle('deco-sel', can && !!sel);
     if (can && sel) setT($('dLayer'), sel.layer === 'back' ? 'Lên trước cá' : 'Ra sau cá');
@@ -2532,7 +2639,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     const sel = () => S.decor.find(p => p.uid === selDecor);
     const setScale = (p, v) => { p.s = clamp(v, 0.35, 2.6); };
     cv.addEventListener('pointerdown', e => {
-      if (cleanMode || S.focus || S.tank !== 'trong' || previewTank) return;
+      if (cleanMode || S.focus || previewTank) return;
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       const cur = sel();
       if (pts.size === 2 && cur) {
@@ -2579,7 +2686,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     $('dDone').onclick = () => { selDecor = null; syncDecorUI(); };
   }
   function drawDecor(layer) {
-    if (activeTank() !== 'trong' || !S.decor.length) return;
+    if (previewTank || !S.decor.length) return;
     for (const p of S.decor) {
       if (p.layer !== layer) continue;
       const img = decorImg(p.id);
@@ -2595,7 +2702,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     }
   }
   function drawDecorSelection() {
-    if (!selDecor || activeTank() !== 'trong') return;
+    if (!selDecor || previewTank) return;
     const p = S.decor.find(q => q.uid === selDecor); if (!p) return;
     const b = decorBox(p);
     ctx.save();
@@ -2621,7 +2728,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     const box = $('decorList');
     box.innerHTML = '';
     box.append(secTitle('Đồ trang trí', `${S.decor.length}/${MAX_DECOR}`));
-    if (S.tank !== 'trong') box.append(el('p', { class: 'muted note' }, 'Đặt đồ sẽ chuyển sang Hồ cát trống.'));
+    box.append(el('p', { class: 'muted note' }, 'Mỗi hồ có bố cục riêng. Đồ đặt sẽ nằm trong hồ đang dùng.'));
     [['Mua bằng xu', 'coin'], ['Mua bằng kim cương', 'gem']].forEach(([title, cur]) => {
       box.append(secTitle(title));
       const grid = el('div', { class: 'shop-grid' });
@@ -2668,7 +2775,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
   }
 
   function renderAll() {
-    renderTasks(); renderGoal(); renderFocus(); renderShop(); renderGems(); renderStash(); renderDecor(); renderTanks(); renderStatus();
+    renderTasks(); renderGoal(); renderFocus(); renderShop(); renderGems(); renderStash(); renderCollection(); renderDecor(); renderTanks(); renderStatus();
   }
 
   // Tab
@@ -3048,6 +3155,7 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
     bubbles = bubbles.filter(b => b.y > view.y0 + 10);
   }
 
+  const LIGHTS = { day: null, warm: 'rgba(255,150,40,0.14)', cool: 'rgba(60,150,255,0.14)', night: 'rgba(5,15,60,0.40)' };
   function draw() {
     const c = curClean();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -3181,6 +3289,8 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
       ctx.beginPath(); ctx.arc(ptr.x, ptr.y, 32, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
     }
 
+    const tint = LIGHTS[S.light];
+    if (tint) { ctx.fillStyle = tint; ctx.fillRect(0, 0, W, H); }
     if (ready(IMG.glass)) ctx.drawImage(scaled(IMG.glass), 0, 0, W, H);
 
   }
