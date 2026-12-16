@@ -88,4 +88,12 @@ ok('decor of unknown items or tanks is dropped, known layouts kept', () => {
   const { api } = run({ [KEY]: JSON.stringify({ ...old, schema: 3, layouts: { den: [dec, { id: 'ghost', x: 1, y: 1 }], nowhere: [dec] } }) });
   assert.deepEqual(Object.keys(api.S.layouts), ['den']); assert.equal(api.S.layouts.den.length, 1);
 });
+ok('saved layout slots are cleaned, named and capped at 3', () => {
+  const { api } = run({ [KEY]: JSON.stringify({ ...old, schema: 3, slots: [{ name: 'A'.repeat(50), items: [dec, { id: 'ghost', x: 1, y: 1 }] }, 'junk', null, { name: 'x', items: [] }] }) });
+  assert.equal(api.S.slots.length, 3); assert.equal(api.S.slots[0].name.length, 24); assert.equal(api.S.slots[0].items.length, 1);
+  assert.equal(api.S.slots[1], null); assert.equal(api.S.slots[2], null);
+});
+ok('old saves get three empty slots', () => {
+  const { api } = run({ [KEY]: JSON.stringify(old) }); assert.equal(JSON.stringify(api.S.slots), '[null,null,null]');
+});
 console.log(n + ' tests passed');
