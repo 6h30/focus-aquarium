@@ -108,8 +108,10 @@ if (process.env.ONLY !== 'iap') {
 }
 
 // in-app purchase review screenshots
-const shot = 'store/iap-review/diamonds.png';
+const DECOR_IAP = '6847985641';
 for (const iap of IAP_IDS) {
+  const shot = iap === DECOR_IAP ? 'store/iap-review/decor.png' : 'store/iap-review/diamonds.png';
+  const shotName = iap === DECOR_IAP ? 'decor.png' : 'diamonds.png';
   try {
     const cur = await api('GET', `/v2/inAppPurchases/${iap}/appStoreReviewScreenshot`).catch(() => null);
     if (cur && cur.data) { console.log('IAP', iap, 'already has a review screenshot'); continue; }
@@ -117,7 +119,7 @@ for (const iap of IAP_IDS) {
     for (const v of await variants(shot, 'iphone')) {
       const mk = (fileName, size) => ({ data: { type: 'inAppPurchaseAppStoreReviewScreenshots', attributes: { fileName, fileSize: size }, relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: iap } } } } });
       const patch = id => `/v1/inAppPurchaseAppStoreReviewScreenshots/${id}`; patch.type = 'inAppPurchaseAppStoreReviewScreenshots';
-      let id; try { id = await uploadAsset('/v1/inAppPurchaseAppStoreReviewScreenshots', mk, v.buf, 'diamonds.png', patch); } catch (e) { console.log('IAP upload error', e.message.slice(0, 200)); continue; }
+      let id; try { id = await uploadAsset('/v1/inAppPurchaseAppStoreReviewScreenshots', mk, v.buf, shotName, patch); } catch (e) { console.log('IAP upload error', e.message.slice(0, 200)); continue; }
       const st = await waitState(`/v1/inAppPurchaseAppStoreReviewScreenshots/${id}`);
       console.log('IAP', iap, v.name, st.state, JSON.stringify(st.errors || []).slice(0, 160));
       if (st.state === 'COMPLETE') { ok = true; break; }

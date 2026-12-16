@@ -32,6 +32,6 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           APP_ID: "6842006490"
-          IAP_IDS: "6842007051,6842010190,6842011687,6842012917"
+          IAP_IDS: "6842007051,6842010190,6842011687,6842012917,6847985641"
           ONLY: ${{ inputs.only_iap && 'iap' || '' }}
         run: node .github/scripts/asc-upload.mjs
