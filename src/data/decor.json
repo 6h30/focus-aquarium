@@ -22,5 +22,17 @@
   "limestone_arch": {"name":"Vòm đá vôi","cur":"gem","price":50,"layer":"back","w":142,"hab":"Nước biển"},
   "celadon_lantern": {"name":"Đèn gốm men ngọc","cur":"gem","price":60,"layer":"back","w":92,"hab":"Nước ngọt"},
   "diving_helmet": {"name":"Mũ lặn đồng cổ","cur":"gem","price":70,"layer":"back","w":95,"hab":"Nước biển"},
-  "shipwreck_hull": {"name":"Xác thuyền gỗ","cur":"gem","price":90,"layer":"back","w":160,"hab":"Cả hai loại hồ"}
+  "shipwreck_hull": {"name":"Xác thuyền gỗ","cur":"gem","price":90,"layer":"back","w":160,"hab":"Cả hai loại hồ"},
+  "staghorn_coral": {"name":"San hô sừng hươu","cur":"pack","pack":"sea","price":0,"layer":"back","w":110,"hab":"Nước biển"},
+  "brain_coral": {"name":"San hô não","cur":"pack","pack":"sea","price":0,"layer":"back","w":100,"hab":"Nước biển"},
+  "table_coral": {"name":"San hô bàn","cur":"pack","pack":"sea","price":0,"layer":"back","w":130,"hab":"Nước biển"},
+  "sea_fan": {"name":"Quạt biển tím","cur":"pack","pack":"sea","price":0,"layer":"back","w":110,"hab":"Nước biển"},
+  "bubble_anemone": {"name":"Hải quỳ bong bóng","cur":"pack","pack":"sea","price":0,"layer":"front","w":100,"hab":"Nước biển"},
+  "tube_sponge": {"name":"Bọt biển ống vàng","cur":"pack","pack":"sea","price":0,"layer":"back","w":95,"hab":"Nước biển"},
+  "sea_urchin": {"name":"Nhím biển đen","cur":"pack","pack":"sea","price":0,"layer":"front","w":80,"hab":"Nước biển"},
+  "red_starfish": {"name":"Sao biển đỏ","cur":"pack","pack":"sea","price":0,"layer":"front","w":70,"hab":"Nước biển"},
+  "giant_clam": {"name":"Trai khổng lồ","cur":"pack","pack":"sea","price":0,"layer":"front","w":110,"hab":"Nước biển"},
+  "giant_kelp": {"name":"Tảo bẹ vàng","cur":"pack","pack":"sea","price":0,"layer":"back","w":100,"hab":"Nước biển"},
+  "seagrass_patch": {"name":"Thảm cỏ biển","cur":"pack","pack":"sea","price":0,"layer":"front","w":105,"hab":"Nước biển"},
+  "zoanthid_rock": {"name":"Đá san hô zoanthid","cur":"pack","pack":"sea","price":0,"layer":"front","w":100,"hab":"Nước biển"}
 }

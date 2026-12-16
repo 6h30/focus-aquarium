@@ -10,7 +10,7 @@ Không quảng cáo trên iOS. Không tài khoản. Dữ liệu chỉ nằm trê
 **Promotional text (≤170):** `Go full screen while you work and watch your fish swim. Finish tasks and grow your planted aquarium. No account, no ads.`
 **Keywords (≤100):** `focus,timer,pomodoro,habit,study,aquarium,fish,tank,productivity,tasks,calm,pet`
 **Category:** Productivity (phụ: Lifestyle) · **Support URL / Marketing URL:** trang GitHub Pages của repo (xem IOS-SETUP.md) · **Privacy URL:** `<trang pages>/privacy.html`
-**Copyright:** `2026 Duyen Ho Thi My` (tên bạn muốn hiện)
+**Copyright:** `2026 Oriziro`
 
 **Description:**
 ```
