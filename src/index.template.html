@@ -220,6 +220,11 @@ input[type=text]::placeholder{color:var(--ph)}
 .chips{position:absolute;top:12px;left:12px;z-index:3;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 128px)}
 .chips .chip{position:static}
 .chip.gem{color:#7fe4ff}
+.buygem{cursor:pointer;touch-action:manipulation}
+.chips .chip.buygem{position:relative;top:auto;left:auto}
+.chip.buygem::after,.pill.buygem::after{content:"";position:absolute;inset:-8px}
+.pill.buygem{position:relative}
+.buygem .plus{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#52cdf0;color:#06243a;font-size:16px;line-height:1}
 .item .hb{font-size:11px;font-weight:800;color:var(--muted);margin-top:-3px}
 .item .own.cnt{background:rgba(127,228,255,.18);color:#7fe4ff;border-color:rgba(127,228,255,.5)}
 .btn.gem{background:linear-gradient(180deg,#c9f4ff,#52cdf0);box-shadow:0 4px 0 #1f86a8,0 8px 16px rgba(0,0,0,.35)}
@@ -488,7 +493,7 @@ button,a,input,select,label,.item,.tank,.pack{touch-action:manipulation}
       <svg class="ic" viewBox="0 0 24 24"><use href="#i-coin"/></svg>
       <span id="coins">0</span>
     </div>
-    <div class="pill gems" title="Kim cương của bạn">
+    <div class="pill gems buygem" role="button" tabindex="0" title="Mua kim cương" aria-label="Mua kim cương">
       <svg class="ic" viewBox="0 0 24 24"><use href="#i-gem"/></svg>
       <span id="gems">0</span>
     </div>
@@ -501,7 +506,7 @@ button,a,input,select,label,.item,.tank,.pack{touch-action:manipulation}
     <canvas id="tank" width="800" height="600" aria-label="Hồ cá"></canvas>
     <div class="chips ui">
       <div class="chip"><svg class="ic" viewBox="0 0 24 24"><use href="#i-coin"/></svg><span id="coins2">0</span></div>
-      <div class="chip gem"><svg class="ic" viewBox="0 0 24 24"><use href="#i-gem"/></svg><span id="gems2">0</span></div>
+      <div class="chip gem buygem" role="button" tabindex="0" title="Mua kim cương" aria-label="Mua kim cương"><svg class="ic" viewBox="0 0 24 24"><use href="#i-gem"/></svg><span id="gems2">0</span><b class="plus" aria-hidden="true">+</b></div>
     </div>
     <button class="iconbtn ui sndtoggle" id="sndBtn" aria-label="Bật hoặc tắt âm thanh" title="Bật hoặc tắt âm thanh">
       <svg class="i-on" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>
@@ -717,7 +722,7 @@ button,a,input,select,label,.item,.tank,.pack{touch-action:manipulation}
 
   var EXACT = {
     // ---- kim cương, hồ cát trống, trang trí, cá mới ----
-    'Trang trí': 'Decor', 'Kim cương': 'Diamonds', 'Kim cương của bạn': 'Your diamonds', 'Đồ trang trí': 'Decorations',
+    'Trang trí': 'Decor', 'Kim cương': 'Diamonds', 'Mua kim cương': 'Get diamonds', 'Kim cương của bạn': 'Your diamonds', 'Đồ trang trí': 'Decorations',
     'Cá hiếm': 'Rare fish', 'Mua bằng kim cương': 'Buy with diamonds', 'Cá hiếm mua bằng kim cương.': 'Rare fish are bought with diamonds.',
     'Xem quảng cáo nhận kim cương': 'Watch an ad for diamonds', 'Cần nhiều hơn? Mua gói kim cương.': 'Need more? Buy a diamond pack.',
     'Kho': 'Stash', 'Cá': 'Fish', 'Cất vào kho': 'Move to stash', 'Thả vào hồ': 'Add to tank', 'Cá trong kho': 'Fish in stash',
@@ -2937,6 +2942,12 @@ button,a,input,select,label,.item,.tank,.pack{touch-action:manipulation}
     const tb = document.querySelector('.tabs button[data-tab="shop"]'); if (tb) tb.click();
     showShopSub(sub);
   }
+  // Chạm vào ô kim cương (trên đầu hoặc trên hồ) là tới thẳng chỗ mua.
+  document.querySelectorAll('.buygem').forEach(b => {
+    const go = () => { AU.sfx('pop'); openShop('gems'); $('shopSeg').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    b.onclick = go;
+    b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+  });
 
   // ---------- Vẽ hồ ----------
   const cv = document.getElementById('tank');
