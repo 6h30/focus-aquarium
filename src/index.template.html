@@ -2359,7 +2359,12 @@ button,a,input,select,label,.item,.tank,.pack{touch-action:manipulation}
   // Mã AdMob. Mặc định là MÃ THỬ của Google (hiện nhãn "Test Ad").
   // Trước khi phát hành công khai: tạo tài khoản AdMob, dán mã khối quảng cáo thưởng thật vào rewardedId và đặt test: false
   // (đồng thời đổi App ID trong android/app/src/main/res/values/strings.xml). Xem NGHIEN_CUU_KINH_TE.md mục 4.
-  const ADMOB = { test: false, rewardedId: 'ca-app-pub-1341731351914043/8492909434' };
+@@IOS
+  // iOS: không xin quyền theo dõi (ATT) và chỉ xin quảng cáo không cá nhân hoá (npa).
+  const ADMOB = { test: false, rewardedId: 'ca-app-pub-1341731351914043/6587205906', npa: true };
+@@ANDROID
+  const ADMOB = { test: false, rewardedId: 'ca-app-pub-1341731351914043/8492909434', npa: false };
+@@END
   const ADS = { ready: false, busy: false };
   const admob = () => { const P = window.Capacitor && window.Capacitor.Plugins; return (P && P.AdMob) || null; };
   const adsMock = () => location.hostname === 'localhost' && /[?&]ads=mock\b/.test(location.search);
@@ -2399,7 +2404,7 @@ button,a,input,select,label,.item,.tank,.pack{touch-action:manipulation}
       ]).then(hs => {
         subs.push(...hs);
         if (done) { hs.forEach(h => { try { h.remove(); } catch (e) { /* ok */ } }); return null; }
-        return a.prepareRewardVideoAd({ adId: ADMOB.rewardedId, isTesting: ADMOB.test });
+        return a.prepareRewardVideoAd({ adId: ADMOB.rewardedId, isTesting: ADMOB.test, npa: ADMOB.npa });
       }).then(r => (r === null || done) ? null : a.showRewardVideoAd())
         .catch(e => fin(reject, e));
     });

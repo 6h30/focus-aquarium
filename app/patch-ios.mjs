@@ -26,6 +26,9 @@ add('ITSAppUsesNonExemptEncryption', '<false/>');       // the app uses no speci
 add('UIRequiresFullScreen', '<true/>');                  // no iPad split view: the games always fill the screen
 add('UIStatusBarHidden', '<true/>');
 add('UIViewControllerBasedStatusBarAppearance', '<false/>');
+// Quảng cáo thưởng (AdMob). Không xin quyền theo dõi nên không có NSUserTrackingUsageDescription.
+add('GADApplicationIdentifier', '<string>ca-app-pub-1341731351914043~1165369169</string>');
+add('SKAdNetworkItems', '<array><dict><key>SKAdNetworkIdentifier</key><string>cstr6suwn9.skadnetwork</string></dict></array>');
 fs.writeFileSync(plist, s);
 
 console.log(`iOS version ${name} (${build}) and Info.plist keys set.`);
