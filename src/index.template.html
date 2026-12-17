@@ -648,6 +648,7 @@ button,a,input,select,label,.item,.tank,.pack{touch-action:manipulation}
       <label class="check"><input type="checkbox" id="sfxOpt" checked><span>Âm thanh nút bấm và nhận thưởng</span></label>
       <button class="btn ghost block" id="previewBtn">Nghe thử nhạc và tiếng hồ</button>
       <button class="btn ghost block" id="tourBtn" type="button">Xem hướng dẫn</button>
+      <button class="btn ghost block hidden" id="adPrivacyBtn" type="button" style="margin-top:8px">Lựa chọn quyền riêng tư quảng cáo</button>
       <div class="sec" style="margin:12px 2px 4px"><span>Sao lưu dữ liệu</span></div>
       <p class="muted note" style="margin:0 2px 6px">Lưu mã này ở nơi an toàn để chuyển sang máy khác hoặc khôi phục khi cần.</p>
       <textarea id="bkText" rows="3" spellcheck="false" aria-label="Mã sao lưu" style="width:100%;box-sizing:border-box;border-radius:10px;background:var(--panel);color:var(--ink);border:2px solid var(--line);font:12px monospace;padding:8px"></textarea>
@@ -835,7 +836,7 @@ button,a,input,select,label,.item,.tank,.pack{touch-action:manipulation}
     'Hãy chọn và sao chép mã trong ô.': 'Select and copy the code in the box.', 'Đang khoá, chưa khôi phục được.': 'Locked, cannot restore yet.',
     'Mã sao lưu không đúng. Dán lại toàn bộ mã nhé.': 'That backup code is not valid. Paste the whole code again.',
     'Khôi phục sẽ thay toàn bộ dữ liệu hiện tại bằng dữ liệu trong mã. Tiếp tục?': 'Restoring replaces all current data with the data in the code. Continue?', 'Không khôi phục được.': 'Could not restore.',
-    'Vào đây, chọn thời gian rồi bấm Bắt đầu. Làm xong bạn nhận xu và nước hồ sạch hơn.': 'Tap here, pick a time and press Start. Finish to earn coins and cleaner water.', 'Bắt đầu thôi': 'Let\'s start', 'Chăm hồ': 'Care for your tank', 'Cho cá ăn và dọn hồ ở hai nút này.': 'Feed your fish and clean the tank with these two buttons.', 'Dùng xu mua cá mới và đồ trang trí cho hồ của bạn.': 'Spend coins on new fish and decorations for your tank.', 'Chạm ô này để mua kim cương, hoặc xem quảng cáo để nhận miễn phí.': 'Tap here to buy diamonds, or watch an ad to get some free.', 'Chạm ô này để mua kim cương.': 'Tap here to buy diamonds.', 'Bỏ qua': 'Skip', 'Tiếp': 'Next', 'Xem hướng dẫn': 'Show tutorial', 'Chào mừng đến hồ cá': 'Welcome to your tank', '1. Vào tab Tập trung, chọn thời gian rồi bấm Bắt đầu.': '1. Open the Focus tab, pick a time and press Start.', '2. Làm việc xong, bạn nhận xu và nước hồ sạch hơn.': '2. When you finish, you earn coins and cleaner water.', '3. Dùng xu mua cá mới và trang trí hồ của riêng bạn.': '3. Spend coins on new fish and decorate your own tank.', 'Bắt đầu thôi': "Let's go",
+    'Vào đây, chọn thời gian rồi bấm Bắt đầu. Làm xong bạn nhận xu và nước hồ sạch hơn.': 'Tap here, pick a time and press Start. Finish to earn coins and cleaner water.', 'Bắt đầu thôi': 'Let\'s start', 'Chăm hồ': 'Care for your tank', 'Cho cá ăn và dọn hồ ở hai nút này.': 'Feed your fish and clean the tank with these two buttons.', 'Dùng xu mua cá mới và đồ trang trí cho hồ của bạn.': 'Spend coins on new fish and decorations for your tank.', 'Chạm ô này để mua kim cương, hoặc xem quảng cáo để nhận miễn phí.': 'Tap here to buy diamonds, or watch an ad to get some free.', 'Chạm ô này để mua kim cương.': 'Tap here to buy diamonds.', 'Bỏ qua': 'Skip', 'Tiếp': 'Next', 'Xem hướng dẫn': 'Show tutorial', 'Lựa chọn quyền riêng tư quảng cáo': 'Ad privacy choices', 'Chưa mở được bảng lựa chọn. Thử lại sau nhé.': 'Could not open the form. Please try again later.', 'Chào mừng đến hồ cá': 'Welcome to your tank', '1. Vào tab Tập trung, chọn thời gian rồi bấm Bắt đầu.': '1. Open the Focus tab, pick a time and press Start.', '2. Làm việc xong, bạn nhận xu và nước hồ sạch hơn.': '2. When you finish, you earn coins and cleaner water.', '3. Dùng xu mua cá mới và trang trí hồ của riêng bạn.': '3. Spend coins on new fish and decorate your own tank.', 'Bắt đầu thôi': "Let's go",
     'Mỗi hồ có bố cục riêng. Đồ đặt sẽ nằm trong hồ đang dùng.': 'Each tank has its own layout. Items go in the tank you are using.',
     'Bộ sưu tập': 'Collection', 'Chưa gặp': 'Not met yet', 'Cách có: ': 'How to get: ', 'Đang ở trong hồ của bạn': 'In your tank now', 'Đang cất trong kho': 'In your stash', 'Bạn từng có loài này': 'You have had this species',
     'Quà ngày 1 hoặc mua bằng xu': 'Day 1 gift or buy with coins',
@@ -2379,10 +2380,24 @@ button,a,input,select,label,.item,.tank,.pack{touch-action:manipulation}
       try {   // hộp thoại đồng ý của Google (UMP) cho người dùng ở Châu Âu và Anh
         const info = await a.requestConsentInfo({});
         if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') await a.showConsentForm();
+        // Người đã được hỏi phải đổi lại được lựa chọn: chỉ hiện nút cho họ.
+        const eea = !!info && (info.privacyOptionsRequirementStatus === 'REQUIRED' || info.status === 'REQUIRED' || info.status === 'OBTAINED');
+        $('adPrivacyBtn').classList.toggle('hidden', !eea);
       } catch (e) { /* vẫn chạy, quảng cáo không cá nhân hoá */ }
       ADS.ready = true;
     } catch (e) { ADS.ready = false; }
     renderAll();
+  }
+  async function adPrivacy() {
+    const a = admob(); if (!a) return;
+    try {
+      try { await a.showPrivacyOptionsForm(); }
+      catch (e) {   // bản plugin Android chưa có hàm trên: xoá lựa chọn cũ rồi hỏi lại
+        await a.resetConsentInfo();
+        const info = await a.requestConsentInfo({});
+        if (info && info.isConsentFormAvailable) await a.showConsentForm();
+      }
+    } catch (e) { say('Chưa mở được bảng lựa chọn. Thử lại sau nhé.'); }
   }
   // Chờ xem hết một quảng cáo thưởng. Trả về true nếu người dùng được thưởng.
   function showRewardedAd(a) {
@@ -3543,6 +3558,7 @@ button,a,input,select,label,.item,.tank,.pack{touch-action:manipulation}
     if (!old) startTour();
   }
   $('tourBtn').onclick = () => startTour();
+  $('adPrivacyBtn').onclick = adPrivacy;
   maybeIntro();
   maybeGift();
   maybeWelcomeGems();
