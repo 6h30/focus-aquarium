@@ -443,6 +443,14 @@ details.card.more{margin:4px 0 12px;padding:8px 14px}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;overflow-x:hidden}
 button,a,input,select,label,.item,.tank,.pack{touch-action:manipulation}
 .quest .name .reward{display:flex;margin-top:3px}
+/* Hướng dẫn chỉ tay */
+#tour{position:fixed;inset:0;z-index:1000}
+#tourHole{position:absolute;border-radius:16px;border:3px solid var(--gold);box-shadow:0 0 0 9999px rgba(2,8,18,.78);pointer-events:none}
+#tourCard{position:absolute;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 28px));padding:14px 16px;border-radius:18px;background:rgb(var(--d-rgb));color:var(--ink);border:2px solid var(--line);box-shadow:0 12px 34px rgba(0,0,0,.6)}
+#tourCard h3{margin:0 0 6px;font-family:var(--font-h);font-size:18px}
+#tourCard p{margin:0 0 12px;font-size:14px;line-height:1.45}
+#tourCard .row{display:flex;align-items:center;gap:8px}
+#tourCard small{margin-right:auto;opacity:.7;font-weight:800}
 </style>
 </head>
 <body>
@@ -633,6 +641,7 @@ button,a,input,select,label,.item,.tank,.pack{touch-action:manipulation}
       <label class="check"><input type="checkbox" id="ambOpt" checked><span>Tiếng hồ cá (nước chảy, bọt khí, giọt nước)</span></label>
       <label class="check"><input type="checkbox" id="sfxOpt" checked><span>Âm thanh nút bấm và nhận thưởng</span></label>
       <button class="btn ghost block" id="previewBtn">Nghe thử nhạc và tiếng hồ</button>
+      <button class="btn ghost block" id="tourBtn" type="button">Xem hướng dẫn</button>
       <div class="sec" style="margin:12px 2px 4px"><span>Sao lưu dữ liệu</span></div>
       <p class="muted note" style="margin:0 2px 6px">Lưu mã này ở nơi an toàn để chuyển sang máy khác hoặc khôi phục khi cần.</p>
       <textarea id="bkText" rows="3" spellcheck="false" aria-label="Mã sao lưu" style="width:100%;box-sizing:border-box;border-radius:10px;background:var(--panel);color:var(--ink);border:2px solid var(--line);font:12px monospace;padding:8px"></textarea>
@@ -812,7 +821,7 @@ button,a,input,select,label,.item,.tank,.pack{touch-action:manipulation}
     'Hãy chọn và sao chép mã trong ô.': 'Select and copy the code in the box.', 'Đang khoá, chưa khôi phục được.': 'Locked, cannot restore yet.',
     'Mã sao lưu không đúng. Dán lại toàn bộ mã nhé.': 'That backup code is not valid. Paste the whole code again.',
     'Khôi phục sẽ thay toàn bộ dữ liệu hiện tại bằng dữ liệu trong mã. Tiếp tục?': 'Restoring replaces all current data with the data in the code. Continue?', 'Không khôi phục được.': 'Could not restore.',
-    'Chào mừng đến hồ cá': 'Welcome to your tank', '1. Vào tab Tập trung, chọn thời gian rồi bấm Bắt đầu.': '1. Open the Focus tab, pick a time and press Start.', '2. Làm việc xong, bạn nhận xu và nước hồ sạch hơn.': '2. When you finish, you earn coins and cleaner water.', '3. Dùng xu mua cá mới và trang trí hồ của riêng bạn.': '3. Spend coins on new fish and decorate your own tank.', 'Bắt đầu thôi': "Let's go",
+    'Vào đây, chọn thời gian rồi bấm Bắt đầu. Làm xong bạn nhận xu và nước hồ sạch hơn.': 'Tap here, pick a time and press Start. Finish to earn coins and cleaner water.', 'Bắt đầu thôi': 'Let\'s start', 'Chăm hồ': 'Care for your tank', 'Cho cá ăn và dọn hồ ở hai nút này.': 'Feed your fish and clean the tank with these two buttons.', 'Dùng xu mua cá mới và đồ trang trí cho hồ của bạn.': 'Spend coins on new fish and decorations for your tank.', 'Chạm ô này để mua kim cương, hoặc xem quảng cáo để nhận miễn phí.': 'Tap here to buy diamonds, or watch an ad to get some free.', 'Chạm ô này để mua kim cương.': 'Tap here to buy diamonds.', 'Bỏ qua': 'Skip', 'Tiếp': 'Next', 'Xem hướng dẫn': 'Show tutorial', 'Chào mừng đến hồ cá': 'Welcome to your tank', '1. Vào tab Tập trung, chọn thời gian rồi bấm Bắt đầu.': '1. Open the Focus tab, pick a time and press Start.', '2. Làm việc xong, bạn nhận xu và nước hồ sạch hơn.': '2. When you finish, you earn coins and cleaner water.', '3. Dùng xu mua cá mới và trang trí hồ của riêng bạn.': '3. Spend coins on new fish and decorate your own tank.', 'Bắt đầu thôi': "Let's go",
     'Mỗi hồ có bố cục riêng. Đồ đặt sẽ nằm trong hồ đang dùng.': 'Each tank has its own layout. Items go in the tank you are using.',
     'Bộ sưu tập': 'Collection', 'Chưa gặp': 'Not met yet', 'Cách có: ': 'How to get: ', 'Đang ở trong hồ của bạn': 'In your tank now', 'Đang cất trong kho': 'In your stash', 'Bạn từng có loài này': 'You have had this species',
     'Quà ngày 1 hoặc mua bằng xu': 'Day 1 gift or buy with coins',
@@ -1719,8 +1728,9 @@ button,a,input,select,label,.item,.tank,.pack{touch-action:manipulation}
       apply() { S.coins += 30; } }
   ];
   let giftQueued = false;
+  let tourOn = false;
   function maybeGift() {
-    if (S.focus || giftQueued || S.giftsClaimed >= GIFTS.length || S.giftDay === todayKey()) return;
+    if (tourOn || S.focus || giftQueued || S.giftsClaimed >= GIFTS.length || S.giftDay === todayKey()) return;
     const g = GIFTS[S.giftsClaimed];
     giftQueued = true;
     showModal(g.title, [g.text, 'Mỗi ngày mở hồ đều có quà trong 3 ngày đầu.'], 'Nhận quà', () => {
@@ -2516,7 +2526,7 @@ button,a,input,select,label,.item,.tank,.pack{touch-action:manipulation}
   }
   let welcomeQueued = false;
   function maybeWelcomeGems() {
-    if (S.focus || welcomeQueued || S.welcomeGems) return;
+    if (tourOn || S.focus || welcomeQueued || S.welcomeGems) return;
     welcomeQueued = true;
     showModal('Quà mới: kim cương!',
       [`Tặng bạn ${GEM.welcome} kim cương và Hồ cát trống miễn phí để tự trang trí.`,
@@ -3918,18 +3928,60 @@ button,a,input,select,label,.item,.tank,.pack{touch-action:manipulation}
   initDecor();
   let curDay = todayKey();
   if (S.focus && AU.needsGesture() && (AU.cfg.ambient || AU.cfg.music) && !AU.cfg.muted) say('Chạm vào màn hình để bật nhạc và tiếng hồ cá.');
-  // Hướng dẫn lần đầu (chỉ người mới)
+  function startTour() {
+    if (tourOn) return;
+    if (S.focus) { AU.sfx('error'); return say('Đang khoá, xong phiên rồi xem nhé.'); }
+    const tabBtn = k => document.querySelector('.tabs button[data-tab="' + k + '"]');
+    const steps = [
+      { t: 'Chào mừng đến hồ cá', p: 'Vào đây, chọn thời gian rồi bấm Bắt đầu. Làm xong bạn nhận xu và nước hồ sạch hơn.', q: () => tabBtn('focus') },
+      { t: 'Chăm hồ', p: 'Cho cá ăn và dọn hồ ở hai nút này.', q: () => document.querySelector('.actbar') },
+      { t: 'Cửa hàng', p: 'Dùng xu mua cá mới và đồ trang trí cho hồ của bạn.', q: () => tabBtn('shop') },
+      { t: 'Kim cương', p: adsAvailable() ? 'Chạm ô này để mua kim cương, hoặc xem quảng cáo để nhận miễn phí.' : 'Chạm ô này để mua kim cương.', q: () => document.querySelector('.chip.buygem') }
+    ];
+    tourOn = true;
+    tabBtn('tasks').click(); window.scrollTo(0, 0);
+    let i = 0;
+    const hole = el('div', { id: 'tourHole' });
+    const h = el('h3'), p = el('p'), n = el('small');
+    const skip = el('button', { class: 'btn ghost sm', type: 'button', onclick: () => end() }, 'Bỏ qua');
+    const next = el('button', { class: 'btn sm', type: 'button', onclick: () => { AU.sfx('pop'); if (++i < steps.length) show(); else end(); } });
+    const card = el('div', { id: 'tourCard' }, h, p, el('div', { class: 'row' }, n, skip, next));
+    const box = el('div', { id: 'tour', role: 'dialog', 'aria-modal': 'true' }, hole, card);
+    function place() {
+      const t = steps[i].q(); if (!t) return;
+      const r = t.getBoundingClientRect();
+      // .actbar trải hết chiều ngang hồ nên chỉ khoanh đúng các nút bên trong
+      const kids = t.classList.contains('actbar') ? Array.from(t.children).map(c => c.getBoundingClientRect()) : [r];
+      const x = Math.min(...kids.map(k => k.left)) - 6, y = Math.min(...kids.map(k => k.top)) - 6;
+      const w = Math.max(...kids.map(k => k.right)) + 6 - x, ht = Math.max(...kids.map(k => k.bottom)) + 6 - y;
+      Object.assign(hole.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: ht + 'px' });
+      const below = y + ht / 2 < innerHeight / 2;
+      card.style.top = below ? (y + ht + 14) + 'px' : 'auto';
+      card.style.bottom = below ? 'auto' : (innerHeight - y + 14) + 'px';
+    }
+    function show() {
+      h.textContent = steps[i].t; p.textContent = steps[i].p; n.textContent = (i + 1) + '/' + steps.length;
+      next.textContent = i === steps.length - 1 ? 'Bắt đầu thôi' : 'Tiếp';
+      place(); next.focus();
+    }
+    function end() {
+      tourOn = false; box.remove(); removeEventListener('resize', place);
+      maybeGift(); maybeWelcomeGems();
+    }
+    document.body.append(box);
+    addEventListener('resize', place);
+    show();
+    setTimeout(() => { if (tourOn) place(); }, 400);   // phông chữ và hồ có thể đổi kích thước sau khi mở
+  }
+  // Hướng dẫn lần đầu (chỉ người mới): làm sáng đúng chỗ cần bấm, từng bước một.
   function maybeIntro() {
     if (S.intro) return;
     S.intro = true;
-    if (S.focusMin > 0 || S.totalDone > 0 || S.giftsClaimed > 0) { save(); return; }
+    const old = S.focusMin > 0 || S.totalDone > 0 || S.giftsClaimed > 0;
     save();
-    showModal('Chào mừng đến hồ cá', [
-      '1. Vào tab Tập trung, chọn thời gian rồi bấm Bắt đầu.',
-      '2. Làm việc xong, bạn nhận xu và nước hồ sạch hơn.',
-      '3. Dùng xu mua cá mới và trang trí hồ của riêng bạn.'
-    ], 'Bắt đầu thôi');
+    if (!old) startTour();
   }
+  $('tourBtn').onclick = () => startTour();
   maybeIntro();
   maybeGift();
   maybeWelcomeGems();
