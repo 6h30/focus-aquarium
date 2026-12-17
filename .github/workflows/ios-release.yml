@@ -85,6 +85,13 @@ jobs:
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CODE_SIGNING_ALLOWED=NO\
             archive
 
+      # The archive is built unsigned, so frameworks that ship inside the app (Google ads) need a
+      # placeholder signature; the export step then signs them again with the distribution certificate.
+      - name: Sign the bundled frameworks
+        run: |
+          find "$RUNNER_TEMP/FocusAquarium.xcarchive/Products/Applications/App.app" -type d -name '*.framework' \
+            -exec codesign --force --sign - --timestamp=none {} \;
+
       - name: Export and upload
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
